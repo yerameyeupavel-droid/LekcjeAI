@@ -53,22 +53,41 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
 #rd .chip{padding:7px 9px;min-width:32px;font-size:14px}
 #rd.hold{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac2) 35%,var(--bg)),var(--bg) 70%)}
 .bar .t{flex:1;min-width:0;text-align:center;font-weight:600;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#prog{height:4px;border-radius:4px;background:var(--bd);overflow:hidden}
+#prog{height:4px;border-radius:4px;background:var(--bd);overflow:hidden;flex:none}
 #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .2s}
-#big{font-size:clamp(26px,8vw,46px);font-weight:800;text-align:center;min-height:1.3em;padding:10px 0;word-break:break-word}
-#txt{flex:1;overflow:hidden;font-size:18px;line-height:1.6;color:var(--mut);position:relative}
-#txt b{font-weight:400;padding:1px 2px;border-radius:6px}
-#txt b.d{opacity:.45}#txt b.c{background:var(--cur);color:#fff}
-#state{text-align:center;color:var(--mut);font-size:14px;padding-bottom:6px;min-height:20px}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:2px;overflow:hidden}
+#ctx{font-size:17px;line-height:1.55;text-align:center;color:var(--mut);max-height:4.8em;overflow:hidden;padding:0 2px}
+#ctx:empty{display:none}
+#ctx span{padding:0 1px;border-radius:5px}
+#ctx .c{color:var(--tx);font-weight:700;text-decoration:underline 2px var(--cur);text-underline-offset:3px}
+#ctx .d{opacity:.42}
+#big{font-size:clamp(28px,9vw,48px);font-weight:800;text-align:center;min-height:1.25em;line-height:1.2;word-break:break-word}
+#txt{position:absolute;inset:0;background:var(--bg);z-index:4;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;display:none;font-size:18px;line-height:1.7;color:var(--mut);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#txt.on{display:block}
+#txt .tw{font-weight:400;padding:1px 2px;border-radius:6px}
+#txt .tw.d{opacity:.45}
+#txt .tw.c{background:var(--cur);color:#fff}
+#txtBar{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:sticky;top:-16px;background:var(--bg);padding:16px 0 8px;z-index:1}
+#txtBar b{flex:1;color:var(--tx);font-size:16px}
+#state{text-align:center;color:var(--mut);font-size:13px;padding:0 0 2px;min-height:18px;flex:none}
 #verifyBtn{flex:none;align-self:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--mut)}
 #verifyBtn:disabled{opacity:.5}
 #thshare,#camShare{width:100%;flex:none}
+#dock{display:flex;flex-direction:column;gap:8px;flex:none;padding-bottom:2px}
+#dock .row{display:flex;gap:8px;align-items:center}
+#seekRow .chip{flex:1;font-size:18px;padding:10px 0;min-width:0}
+#seekRow #playBtn{flex:1.25;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;font-size:23px;font-weight:700;padding:7px 0;border-radius:16px}
+#toolRow .chip{flex:1;font-size:13px;padding:9px 3px;min-width:0}
+#toolRow #spv{flex:1.15;font-weight:700;color:var(--cur)}
+#toolRow #txtBtn{flex:1.2}
 #flash{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:24px;font-weight:700;opacity:0;pointer-events:none}
 #flash.f{animation:fl 1.1s ease-out}
 @keyframes fl{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
 #help{position:absolute;inset:0;background:var(--bg);padding:24px;display:none;flex-direction:column;gap:10px;z-index:5;overflow:auto}
 #help.on{display:flex}
 #help p{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+#wpresets .sec{padding:9px 4px;font-size:13px}
+#wpsNote{margin-top:-2px}
 /* настройки */
 .box2{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .box2.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
@@ -182,18 +201,32 @@ details li{margin:3px 0}
   <input type="range" id="spd" min="0.25" max="1.5" step="0.05" value="0.75">
   <p class="mini">0.3× — очень медленно, 0.6× — удобно записывать, 1× — обычная скорость.</p>
   <label for="wps">Пауза между словами: <b id="wpsV">выкл</b></label>
-  <input type="range" id="wps" min="0" max="1500" step="50" value="0">
-  <p class="mini">Для голоса телефона. Поставь 300–600 мс, чтобы успевать писать каждое слово.</p>
+  <input type="range" id="wps" min="0" max="2000" step="50" value="0">
+  <div class="row" id="wpresets">
+   <button class="sec" data-wp="0">Выкл</button>
+   <button class="sec" data-wp="500">0,5 с</button>
+   <button class="sec" data-wp="1000">1 с</button>
+   <button class="sec" data-wp="1500">1,5 с</button>
+   <button class="sec" data-wp="2000">2 с</button>
+  </div>
+  <p class="mini" id="wpsNote">Работает с голосом телефона. Если включить паузу, читалка сама выберет телефон — даже если выбран Google или Gemini.</p>
+  <button class="sec" id="wpTest">▶ Проверить паузу</button>
   <label for="pps">Пауза между фразами: <b id="ppsV">выкл</b></label>
   <input type="range" id="pps" min="0" max="3000" step="100" value="0">
   <p class="mini">Для всех голосов. 500–1000 мс — успеваешь записать фразу.</p>
   <div class="row"><button class="sec" id="readSlow">🐢 Медленно для записи</button><button class="sec" id="readNormal">Обычный темп</button></div>
-  <p class="mini" id="readNote">Медленный режим: 0.5×, пауза между словами 400 мс, между фразами 700 мс.</p>
+  <p class="mini" id="readNote">Медленный режим: 0.5×, пауза между словами 1 с, между фразами 700 мс.</p>
  </div>
 
  <label for="tm">Модель, которая решает задания</label>
  <input type="text" id="tm" placeholder="gemini-3.8-flash" spellcheck="false">
  <p class="mini">Можно несколько через запятую: если первая перегружена, попробует следующую.</p>
+ <label for="gthink">Скорость и экономия Gemini</label>
+ <select id="gthink">
+  <option value="low">Быстро — меньше лимита</option>
+  <option value="medium">Тщательно — сложные задачи</option>
+ </select>
+ <p class="mini">«Быстро» тратит меньше бесплатного лимита и отвечает раньше. Если сложная математика решается неверно, поставь «Тщательно».</p>
  <button class="sec" id="gmLoad">🔄 Найти запасные модели Gemini</button>
  <p class="mini" id="gmNote"></p>
  <p class="mini" id="aiNote"></p>
@@ -272,29 +305,49 @@ details li{margin:3px 0}
 
 <section id="rd" class="scr">
  <div class="bar">
-  <button class="chip" id="rback">←</button>
+  <button class="chip" id="rback" aria-label="Назад">←</button>
   <div class="t" id="rtitle"></div>
   <button class="chip" id="engBtn" title="Сменить голос">📱</button>
-  <button class="chip" id="spm">−</button><button class="chip" id="spv">1×</button><button class="chip" id="spp">+</button>
-  <button class="chip" id="hq">?</button>
+  <button class="chip" id="hq" title="Помощь">?</button>
  </div>
  <div id="prog"><i></i></div>
- <div id="big"></div>
- <div id="txt"></div>
+ <div id="stage">
+  <div id="ctx"></div>
+  <div id="big"></div>
+ </div>
  <div id="state"></div>
  <button class="sec" id="verifyBtn" hidden>✓ Проверить ответ</button>
+ <div id="dock">
+  <div class="row" id="seekRow">
+   <button class="chip" id="prevSent" aria-label="Предыдущее предложение">|◀</button>
+   <button class="chip" id="prevWord" aria-label="Предыдущее слово">←</button>
+   <button class="chip" id="playBtn" aria-label="Читать">▶</button>
+   <button class="chip" id="nextWord" aria-label="Следующее слово">→</button>
+   <button class="chip" id="nextSent" aria-label="Следующее предложение">▶|</button>
+  </div>
+  <div class="row" id="toolRow">
+   <button class="chip" id="spm" aria-label="Медленнее">−</button>
+   <button class="chip" id="spv" title="Сбросить скорость">0.75×</button>
+   <button class="chip" id="spp" aria-label="Быстрее">+</button>
+   <button class="chip" id="txtBtn" title="Показать весь текст">📄 Текст</button>
+   <button class="chip" id="rset" aria-label="Настройки">⚙</button>
+  </div>
+ </div>
  <div id="flash"></div>
+ <div id="txt">
+  <div id="txtBar"><b>Весь текст</b><button class="chip" id="txtClose" aria-label="Закрыть текст">✕</button></div>
+  <div id="txtBody"></div>
+ </div>
  <div id="help">
-  <h2>Жесты</h2>
-  <p>👆 1 касание: читать / пауза</p>
-  <p>✋ Зажать: читать быстрее</p>
-  <p>👈 Свайп влево: назад на 5 слов</p>
-  <p>👉 Свайп вправо: вперёд на 5 слов</p>
-  <p>👆👆 2 касания: следующее задание</p>
-  <p>👆👆👆 3 касания: предыдущее задание</p>
-  <p>👆×5: решить всё заново по сохранённым фото и теме (спросит подтверждение)</p>
-  <p>Кнопки − / + сверху: скорость чтения</p>
-  <p>Кнопка 📱/🌐/✨ сверху: сменить голос</p>
+  <h2>Как читать</h2>
+  <p>▶ внизу — читать / пауза. ← → — слово назад / вперёд. |◀ и ▶| — предложение назад / вперёд.</p>
+  <p>📄 Текст — весь ответ. ⚙ — настройки скорости, голоса и паузы между словами.</p>
+  <p>В режиме «Текст» нажми на любое слово — читалка перейдёт к нему.</p>
+  <p>👆 1 касание по экрану: читать / пауза. ✋ Зажать: читать быстрее.</p>
+  <p>👈 Свайп влево: назад на 5 слов. 👉 Свайп вправо: вперёд на 5 слов.</p>
+  <p>👆👆 2 касания: следующее задание. 👆👆👆 3 касания: предыдущее задание.</p>
+  <p>👆×5: решить всё заново по сохранённым фото и теме (спросит подтверждение).</p>
+  <p>Пауза между словами работает с голосом телефона. Если она включена, читалка сама выберет телефон.</p>
   <button class="big" id="hclose">Понятно</button>
  </div>
 </section>
@@ -313,7 +366,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = "lekcje-v3";
 const OLDKEY = "lekcje-v2";
-const VER = "4.4";
+const VER = "4.5";
 
 // ===== Настройки и уроки =====
 const DEFS = [
@@ -326,7 +379,7 @@ const DEFS = [
 ];
 const VOICES = ["Kore","Zephyr","Puck","Charon","Leda","Aoede","Callirrhoe","Achernar","Sulafat","Vindemiatrix","Gacrux","Despina","Erinome","Iapetus","Orus","Schedar","Achird","Algieba","Fenrir","Autonoe","Enceladus","Umbriel","Algenib","Rasalgethi","Laomedeia","Alnilam","Pulcherrima","Zubenelgenubi","Sadachbia","Sadaltager"];
 const S = {
-  key: "", key2: "", tm: "gemini-3.8-flash", vm: "gemini-3.8-flash-tts", gv: "Kore",
+  key: "", key2: "", tm: "gemini-3.8-flash", vm: "gemini-3.8-flash-tts", gv: "Kore", gthink: "low",
   orKey: "", orModel: "nvidia/nemotron-3.5-super-vl:free", orList: [], orListAt: 0,
   gmList: [], gmListAt: 0,
   eng: "auto", grp: 3, speed: 0.75, speedV: 1, wordPause: 0, phrasePause: 0, lessons: [], pvoice: "",
@@ -351,9 +404,11 @@ function load() {
     S.speedV = 1;
   }
   if (!Number.isFinite(S.wordPause)) S.wordPause = 0;
-  S.wordPause = Math.min(1500, Math.max(0, Math.round(S.wordPause / 50) * 50));
+  S.wordPause = Math.min(2000, Math.max(0, Math.round(S.wordPause / 50) * 50));
   if (!Number.isFinite(S.phrasePause)) S.phrasePause = 0;
   S.phrasePause = Math.min(3000, Math.max(0, Math.round(S.phrasePause / 100) * 100));
+  if (S.gthink !== "medium") S.gthink = "low";
+  if (!String(S.vm || "").trim()) S.vm = "gemini-3.8-flash-tts";
   S.gmList = (Array.isArray(S.gmList) ? S.gmList : []).map(x => typeof x === "string" ? x : (x && x.id) || "").filter(Boolean)
     .sort((a, b) => gemModelRank(a) - gemModelRank(b)).slice(0, 20);
   S.orList = (Array.isArray(S.orList) ? S.orList : []).map(x => typeof x === "string" ? { id: x, name: x } : x).filter(x => x && x.id).slice(0, 40);
@@ -375,6 +430,7 @@ function load() {
   save();
 }
 let cur = null, photos = [], photoTopic = "", tasks = [], ti = 0, wi = 0, words = [], flatText = "";
+let sentRanges = [], sentOf = [], txtSpans = [];
 let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null;
 let provider = "phone", piecesProvider = "", pieces = [], pi = 0, hint = null, lastKind = "";
 const down = {};
@@ -592,6 +648,7 @@ const vid = v => v.voiceURI || (v.name + "|" + v.lang);
 function refreshVoices() {
   try { allVoices = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { allVoices = []; }
   drawPhoneVoices();
+  try { updatePauseNote(); } catch (e) {}
 }
 if ("speechSynthesis" in window) {
   speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", refreshVoices);
@@ -654,8 +711,12 @@ function avail(p, lang) {
 }
 function isDown(p) { return (down[p] || 0) > Date.now(); }
 function markDown(p, ms) { down[p] = Date.now() + ms; }
+function wordPauseOn() { return (Number(S.wordPause) || 0) > 0; }
 function primaryProvider() {
   const lang = (cur && cur.lang) || "pl";
+  // Пауза между словами возможна только через speechSynthesis телефона.
+  // Если она включена и голос есть — он важнее выбранного Google/Gemini.
+  if (wordPauseOn() && phoneVoiceFor(lang)) return "phone";
   if (S.eng !== "auto") return S.eng;
   if (phoneVoiceFor(lang)) return "phone";
   if (online()) return "gtrans";
@@ -676,6 +737,7 @@ function reason(e) {
   if (e.code === "timeout") return "слишком долго";
   if (e.code === "voice") return "голос не отвечает";
   if (e.code === "audio") return "звук не загрузился";
+  if (e.code === "truncated") return "ответ обрезан";
   if (e.status === 429) return "лимит запросов";
   if (e.status === 403) return "нет доступа";
   if (e.status === 400) return "ошибка запроса";
@@ -777,7 +839,7 @@ function speakable(t, lang) {
 class ApiError extends Error {
   constructor(msg, status, code) { super(msg); this.status = status || 0; this.code = code || ""; }
 }
-async function gem(model, body, opt) {
+async function gemPost(path, body, opt) {
   opt = opt || {};
   const key = opt.key || gemKeys()[0] || S.key;
   const ac = new AbortController();
@@ -786,14 +848,17 @@ async function gem(model, body, opt) {
   if (ext) ext.addEventListener("abort", onAbort, { once: true });
   const timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, opt.timeout || 60000);
   try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    const headers = { "Content-Type": "application/json", "x-goog-api-key": key };
+    if (opt.revision) headers["Api-Revision"] = opt.revision;
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/" + path, {
+      method: "POST", headers,
       body: JSON.stringify(body), signal: ac.signal
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       const msg = (j.error && j.error.message) || ("HTTP " + r.status);
-      const code = r.status === 429 ? "quota" : (r.status === 403 || r.status === 401) ? "auth" : "";
+      const auth = /api key|api_key|permission|unauthenticated/i.test(msg);
+      const code = r.status === 429 ? "quota" : (r.status === 403 || r.status === 401 || auth) ? "auth" : "";
       const err = new ApiError(msg, r.status, code);
       try {
         const det = (j.error && j.error.details) || [];
@@ -811,6 +876,14 @@ async function gem(model, body, opt) {
     clearTimeout(timer);
     if (ext) ext.removeEventListener("abort", onAbort);
   }
+}
+async function gem(model, body, opt) {
+  return gemPost("models/" + model + ":generateContent", body, opt);
+}
+async function gemInteract(body, opt) {
+  // TTS в документации Gemini 3.8 не требует Api-Revision; лишний заголовок
+  // может не пройти CORS-проверку в браузере.
+  return gemPost("interactions", body, opt || {});
 }
 function pacificDate() {
   try { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
@@ -1020,7 +1093,7 @@ function attemptDown(a) {
   return isAiDown(a.id) || (a.kind === "gemini" && isAiDown("gkey:" + attemptTag(a.key))) || (a.kind === "openrouter" && isAiDown("okey:" + attemptTag(a.key)));
 }
 function gemAttempt(k, m) {
-  return { kind: "gemini", key: k, model: m, id: "g:" + attemptTag(k) + ":" + m, timeout: 32000 };
+  return { kind: "gemini", key: k, model: m, id: "g:" + attemptTag(k) + ":" + m, timeout: 45000 };
 }
 function buildAttempts(prefer) {
   const keys = gemKeys(), gm = modelList(), gem = [], or = [];
@@ -1058,6 +1131,28 @@ function aiName(a) {
 function gemText(j) {
   return (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [])
     .filter(p => !p.thought && p.text).map(p => p.text).join("");
+}
+function gemFinish(j) {
+  const c = j && j.candidates && j.candidates[0];
+  return (c && c.finishReason) || "";
+}
+function gemSolveBody(model, parts) {
+  const g = { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 24576 };
+  if (/^gemini-(3|4)/i.test(String(model || ""))) {
+    g.thinkingConfig = { thinkingLevel: S.gthink === "medium" ? "medium" : "low" };
+  }
+  return { contents: [{ role: "user", parts }], generationConfig: g };
+}
+async function gemSolve(model, parts, opt) {
+  try { return await gem(model, gemSolveBody(model, parts), opt); }
+  catch (e) {
+    if (e.status === 400 && /think/i.test(String(e.message || ""))) {
+      const b = gemSolveBody(model, parts);
+      delete b.generationConfig.thinkingConfig;
+      return gem(model, b, opt);
+    }
+    throw e;
+  }
 }
 async function orChat(model, content, opt) {
   opt = opt || {};
@@ -1104,7 +1199,6 @@ async function solveWithAI(o) {
   const b64s = o.b64s || await Promise.all(o.photos.map(b64));
   const parts = [{ text: o.prompt }];
   for (const d of b64s) parts.push({ inlineData: { mimeType: "image/jpeg", data: d } });
-  const gemBody = { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 8192 } };
   const orContent = [{ type: "text", text: o.prompt }];
   for (const d of b64s) orContent.push({ type: "image_url", image_url: { url: "data:image/jpeg;base64," + d, detail: "high" } });
   const attempts = buildAttempts(o.prefer || "gemini");
@@ -1125,8 +1219,12 @@ async function solveWithAI(o) {
     try {
       if (o.onStep) o.onStep(i, a, attempts.length);
       let txt = "";
-      if (a.kind === "gemini") txt = gemText(await gem(a.model, gemBody, { key: a.key, timeout, signal: o.signal }));
-      else txt = await orChat(a.model, orContent, { key: a.key, timeout, signal: o.signal });
+      if (a.kind === "gemini") {
+        const gj = await gemSolve(a.model, parts, { key: a.key, timeout, signal: o.signal });
+        txt = gemText(gj);
+        if (!String(txt || "").trim() && gemFinish(gj) === "MAX_TOKENS")
+          throw new ApiError("Ответ Gemini обрезан лимитом. Поставь «Быстро» в настройках.", 0, "truncated");
+      } else txt = await orChat(a.model, orContent, { key: a.key, timeout, signal: o.signal });
       if (!String(txt || "").trim()) throw new ApiError("Пустой ответ", 0, "empty");
       return { tasks: parseTasks(txt), provider: a.kind, model: a.model, key: a.key };
     } catch (e) {
@@ -1256,6 +1354,7 @@ async function generate() {
     else if (e.status === 404) $("#thsub").textContent = "Модель недоступна. Поменяй модель в настройках или нажми «Повторить» — попробую другую.";
     else if (e.code === "timeout") $("#thsub").textContent = "Сервис слишком долго не отвечает. Попробуй ещё раз.";
     else if (e.code === "parse") $("#thsub").textContent = "ИИ ответил, но ответ не удалось разобрать. Нажми «Повторить» — отправлю ещё раз.";
+    else if (e.code === "truncated") $("#thsub").textContent = "Gemini обрезал ответ из-за лимита. В настройках поставь «Быстро — меньше лимита» и нажми «Повторить».";
     else $("#thsub").textContent = e.message ? String(e.message).slice(0, 160) : "Попробуй ещё раз или сделай фото чётче.";
     try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (x) {}
   } finally {
@@ -1344,7 +1443,11 @@ function unlock() {
 const rateG = () => Math.min(3, Math.max(0.25, S.speed * (held ? 2 : 1)));
 const rateP = () => Math.min(2, Math.max(0.25, S.speed * (held ? 1.6 : 1)));
 function fmtSpeed(v) { return String(Math.round((Number(v) || 1) * 100) / 100) + "×"; }
-function fmtPause(ms) { return Number(ms) > 0 ? Math.round(Number(ms)) + " мс" : "выкл"; }
+function fmtPause(ms) {
+  const n = Number(ms) || 0;
+  if (n <= 0) return "выкл";
+  return n < 1000 ? Math.round(n) + " мс" : String(Math.round(n / 100) / 10).replace(".", ",") + " с";
+}
 function clampSpeed(v) { v = Number(v); if (!Number.isFinite(v)) v = 0.75; return Math.min(1.5, Math.max(0.25, Math.round(v * 100) / 100)); }
 function abortAudio() {
   try { au.pause(); } catch (e) {}
@@ -1386,30 +1489,72 @@ function toBlob(base64, mime) {
   }
   return new Blob([u], { type: (mime || "audio/wav").split(";")[0] });
 }
+function interactionAudio(j) {
+  let data = "", mime = "";
+  const steps = Array.isArray(j && j.steps) ? j.steps : [];
+  for (const s of steps) {
+    if (!s || s.type !== "model_output" || !Array.isArray(s.content)) continue;
+    for (const c of s.content) {
+      if (c && c.type === "audio" && c.data) {
+        data = c.data; mime = c.mime_type || c.mimeType || "audio/wav";
+      }
+    }
+  }
+  if (!data && j && j.output_audio && j.output_audio.data) {
+    data = j.output_audio.data;
+    mime = j.output_audio.mime_type || j.output_audio.mimeType || "audio/wav";
+  }
+  return data ? { data, mime } : null;
+}
+function ttsModel() {
+  return String(S.vm || "").replace(/^models\//, "").trim() || "gemini-3.8-flash-tts";
+}
 async function ttsFetch(text, lang) {
-  const voice = { prebuiltVoiceConfig: { voiceName: S.gv } };
+  const model = ttsModel();
+  const style = lang === "en" ? "clear, calm, natural, slightly slow" : "spokojnie, wyraźnie, naturalnie, trochę wolniej";
+  const isNew = /^gemini-(3\.8|4)/i.test(model);
+  let apiErr = null;
+  if (isNew) {
+    try {
+      const j = await gemInteract({
+        model,
+        input: [{ type: "user_input", content: [{ type: "text", text, annotations: [{ type: "speech_metadata", style }] }] }],
+        response_format: { type: "audio", mime_type: "audio/wav" },
+        generation_config: { speech_config: [{ voice: S.gv }] }
+      }, { timeout: 90000 });
+      const a = interactionAudio(j);
+      if (!a) throw new ApiError("Gemini не вернул звук", 0, "tts");
+      bump("tts");
+      return toBlob(a.data, a.mime);
+    } catch (e) {
+      if (e.status === 429) { markDown("gemini", 40 * 60e3); throw new ApiError("Лимит голоса Gemini", 429, "quota"); }
+      if (e.status !== 400 && e.status !== 404) throw e;
+      apiErr = e;
+      // Старый способ ниже: нужен для моделей, которых ещё нет в Interactions API.
+    }
+  }
   const mk = (v) => ({
-    contents: [{ role: "user", parts: [{ text, speechMetadata: { style: lang === "en" ? "clear, calm, natural" : "czytaj spokojnie, wyraźnie, po polsku" } }] }],
+    contents: [{ role: "user", parts: [{ text, speechMetadata: { style } }] }],
     generationConfig: {
       responseModalities: ["AUDIO"], temperature: 1,
       speechConfig: { languageCode: lang === "en" ? "en-US" : "pl-PL", voiceConfig: v, textNormalization: "ENABLED" }
     }
   });
   let j;
-  try { j = await gem(S.vm, mk(voice), { timeout: 90000 }); }
+  try { j = await gem(model, mk({ prebuiltVoiceConfig: { voiceName: S.gv } }), { timeout: 90000 }); }
   catch (e) {
-    if (e.status === 400) j = await gem(S.vm, mk({ voice: S.gv }), { timeout: 90000 });
+    if (e.status === 400 && !apiErr) j = await gem(model, mk({ voice: S.gv }), { timeout: 90000 });
     else if (e.status === 429) { markDown("gemini", 40 * 60e3); throw new ApiError("Лимит голоса Gemini", 429, "quota"); }
-    else throw e;
+    else throw apiErr || e;
   }
   const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
   const a = parts.map(p => p.inlineData).find(d => d && /audio/i.test(d.mimeType || ""));
-  if (!a || !a.data) throw new ApiError("Gemini не вернул звук", 0, "tts");
+  if (!a || !a.data) throw apiErr || new ApiError("Gemini не вернул звук", 0, "tts");
   bump("tts");
   return toBlob(a.data, a.mimeType);
 }
 function geminiAudio(text, lang) {
-  const key = "g|" + hash([S.gv, S.vm, lang, text].join("|"));
+  const key = "g|" + hash([S.gv, ttsModel(), lang, text].join("|"));
   if (ttsPending.has(key)) return ttsPending.get(key);
   const p = (async () => {
     const hit = await idbGet("audio", key);
@@ -1491,12 +1636,80 @@ function pieceIndexFor(w) {
   for (let i = 0; i < pieces.length; i++) if (w >= pieces[i].start && w < pieces[i].end) return i;
   return pieces.length - 1;
 }
+function buildSentences() {
+  sentRanges = []; sentOf = new Array(words.length).fill(0);
+  const n = words.length;
+  if (!n) { sentRanges.push({ start: 0, end: 0 }); return; }
+  let pos = 0;
+  for (const s of sentenceSplit(flatText)) {
+    const cnt = s.split(/\s+/).filter(Boolean).length;
+    if (!cnt) continue;
+    let start = pos, end = Math.min(n, pos + cnt);
+    pos = end;
+    while (end - start > 18) { sentRanges.push({ start, end: start + 18 }); start += 18; }
+    if (end > start) sentRanges.push({ start, end });
+  }
+  if (!sentRanges.length) sentRanges.push({ start: 0, end: n });
+  const last = sentRanges[sentRanges.length - 1];
+  if (last.end < n) {
+    if (n - last.start <= 24) last.end = n;
+    else sentRanges.push({ start: last.end, end: n });
+  }
+  sentRanges.forEach((r, si) => {
+    for (let i = r.start; i < Math.min(r.end, n); i++) sentOf[i] = si;
+  });
+}
+function buildTranscript() {
+  const box = $("#txtBody");
+  txtSpans = [];
+  if (!box) return;
+  const frag = document.createDocumentFragment();
+  for (const w of words) {
+    const s = document.createElement("span");
+    s.className = "tw"; s.textContent = w;
+    txtSpans.push(s); frag.append(s, " ");
+  }
+  box.textContent = ""; box.append(frag);
+}
+function drawContext(ws, size) {
+  const el = $("#ctx"); if (!el) return;
+  const n = words.length;
+  if (!n || wi >= n) { el.textContent = ""; el._k = ""; return; }
+  const si = sentOf[Math.min(wi, n - 1)] || 0;
+  const r = sentRanges[si] || { start: 0, end: n };
+  // Если крупные слова уже целиком показывают это предложение,
+  // не дублируем его ещё раз строкой контекста.
+  if (r.end - r.start <= size && ws <= r.start && ws + size >= r.end) {
+    el.textContent = ""; el._k = ""; return;
+  }
+  let from = r.start, to = r.end;
+  if (to - from > 13) {
+    from = Math.max(r.start, ws - 4);
+    to = Math.min(r.end, from + 13);
+    if (to - from < 13) from = Math.max(r.start, to - 13);
+  }
+  const key = si + "|" + from + "|" + to + "|" + ws + "|" + size;
+  if (el._k === key) return;
+  el._k = key; el.textContent = "";
+  if (from > r.start) el.append("… ");
+  for (let i = from; i < to; i++) {
+    const s = document.createElement("span");
+    s.textContent = words[i];
+    if (i >= ws && i < ws + size) s.className = "c";
+    else if (i < ws) s.className = "d";
+    el.append(s);
+    if (i < to - 1) el.append(" ");
+  }
+  if (to < r.end) el.append(" …");
+}
 function loadTask(i) {
   stop(); ti = i; wi = 0; hint = null; segMemo.clear(); mark._ws = -1;
   flatText = flattenLines(cleanText(tasks[i].answer));
   words = flatText.split(/\s+/).filter(Boolean);
-  const t = $("#txt"); t.textContent = "";
-  words.forEach(w => { const b = document.createElement("b"); b.textContent = w; t.append(b, " "); });
+  buildSentences();
+  buildTranscript();
+  const box = $("#txt"); if (box) { box.classList.remove("on"); box.scrollTop = 0; }
+  const ctx = $("#ctx"); if (ctx) ctx._k = "";
   $("#rtitle").textContent = (i + 1) + "/" + tasks.length + " · " + tasks[i].title;
   provider = primaryProvider(); piecesProvider = ""; pieces = [];
   mark(); saveLast();
@@ -1507,15 +1720,25 @@ function preparePieces() {
   pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
 }
 function mark() {
-  const n = words.length; if (!n) return;
+  const n = words.length;
   const size = Math.max(1, S.grp);
-  let ws = Math.floor(wi / size) * size;
-  if (ws > n - size) ws = Math.max(0, n - size);
-  const all = $("#txt").querySelectorAll("b");
-  all.forEach((b, i) => b.className = i < ws ? "d" : i < ws + size ? "c" : "");
-  $("#big").textContent = wi >= n ? "✓" : words.slice(ws, ws + size).join(" ");
+  let ws = 0;
+  if (n) {
+    ws = Math.floor(Math.min(wi, n - 1) / size) * size;
+    if (ws > n - size) ws = Math.max(0, n - size);
+  }
+  for (let i = 0; i < txtSpans.length; i++) {
+    const cls = i < ws ? "tw d" : i < ws + size ? "tw c" : "tw";
+    if (txtSpans[i].className !== cls) txtSpans[i].className = cls;
+  }
+  $("#big").textContent = !n ? "" : wi >= n ? "✓" : words.slice(ws, ws + size).join(" ");
   $("#prog i").style.width = (n ? Math.min(100, wi / n * 100) : 0) + "%";
-  if (mark._ws !== ws) { mark._ws = ws; if (all[ws]) all[ws].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  drawContext(ws, size);
+  if (n && mark._ws !== ws) {
+    mark._ws = ws;
+    const txt = $("#txt");
+    if (txt && txt.classList.contains("on") && txtSpans[ws]) txtSpans[ws].scrollIntoView({ block: "center" });
+  }
   if (Date.now() - (mark._save || 0) > 2500) { mark._save = Date.now(); saveLast(); }
 }
 function state(msg) {
@@ -1528,12 +1751,14 @@ function state(msg) {
   }
   if (msg) { el.textContent = msg; return; }
   const lab = PLABEL[provider] || provider;
+  const wpLab = provider === "phone" && wordPauseOn() ? " · пауза " + fmtPause(S.wordPause) : "";
   if (verifying) el.textContent = "проверяю ответ…";
-  else if (playing) el.textContent = "читаю… " + lab;
+  else if (playing) el.textContent = "читаю… " + lab + wpLab;
   else if (wi >= words.length) el.textContent = "прочитано · 1 касание — повторить · 2 — дальше";
-  else el.textContent = "нажми, чтобы читать · " + lab;
+  else el.textContent = "нажми, чтобы читать · " + lab + wpLab;
   $("#spv").textContent = fmtSpeed(S.speed);
   $("#engBtn").textContent = PICON[provider] || "📱";
+  const pb = $("#playBtn"); if (pb) pb.textContent = playing ? "⏸" : "▶";
 }
 function flash(t) { const f = $("#flash"); f.textContent = t; f.classList.remove("f"); void f.offsetWidth; f.classList.add("f"); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
 function saveLast() {
@@ -1543,21 +1768,26 @@ function saveLast() {
 }
 
 // ===== Воспроизведение =====
+let lastVoiceTiming = null;
 function speakUtterance(text, voice, lang, my, onBoundary) {
+  lastVoiceTiming = null;
   return new Promise((res, rej) => {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang === "en" ? "en-US" : "pl-PL";
     u.voice = voice; u.rate = rateP(); u.pitch = 1; u.volume = 1;
-    let started = false, done = false;
+    let started = false, done = false, startedAt = 0;
     const finish = (ok, hard) => {
       if (done) return; done = true; clearTimeout(watch);
       if (hard) { try { speechSynthesis.cancel(); } catch (e) {} }
       if (my !== tok) return res("stale");
       ok ? res("end") : rej(new ApiError("Голос телефона не отвечает", 0, "voice"));
     };
-    u.onstart = () => { started = true; };
+    u.onstart = () => { started = true; startedAt = performance.now(); };
     if (onBoundary) u.onboundary = (e) => { if (my !== tok || done) return; onBoundary(e); };
-    u.onend = () => finish(true, false);
+    u.onend = () => {
+      lastVoiceTiming = startedAt ? { start: startedAt, end: performance.now() } : null;
+      finish(true, false);
+    };
     u.onerror = (e) => { if (e && /interrupted|canceled/i.test(e.error || "")) finish(true, false); else finish(false, true); };
     const ms = 6000 + text.length * 150 / Math.max(0.25, u.rate);
     const watch = setTimeout(() => { if (!started) finish(false, true); else finish(true, true); }, ms);
@@ -1581,11 +1811,20 @@ async function speakPiece(p, my, fromHint) {
       wi = i; mark();
       const token = words[i] || "";
       const txt = /[0-9a-ząćęłńóśźż]/i.test(token) ? speakable(token, lang).trim() : "";
+      let comp = 0;
       if (txt) {
+        const t0 = performance.now();
         const r = await speakUtterance(txt, v, lang, my);
         if (r === "stale") return "stale";
+        // Некоторые телефоны сообщают onend раньше, чем реально замолкает звук.
+        // Досчитываем ожидаемую длину слова, чтобы пауза не «съедалась».
+        const lt = lastVoiceTiming;
+        const spokenMs = lt && lt.end > lt.start ? lt.end - lt.start : performance.now() - t0;
+        const spaces = (txt.match(/\s/g) || []).length;
+        const expected = (120 + (txt.length + spaces * 2) * 68) / Math.max(0.25, rateP());
+        comp = Math.max(0, Math.min(5000, expected - spokenMs));
       }
-      let gap = wp;
+      let gap = wp + comp;
       if (/[.!?…]$/.test(token)) gap += Math.max(300, wp);
       else if (/[,;:]$/.test(token)) gap += Math.max(150, Math.round(wp / 2));
       if (gap > 0) await sleep(gap);
@@ -1695,6 +1934,11 @@ async function loop(my, startHint) {
 }
 async function play(from) {
   if (!words.length) return;
+  const lang0 = (cur && cur.lang) || "pl";
+  if (wordPauseOn() && !phoneVoiceFor(lang0) && !warned) {
+    warned = true;
+    toast("Пауза между словами работает только с голосом телефона. Польского голоса нет — включи паузу между фразами или установи голос.", 6500);
+  }
   clearCont();
   unlock();
   keepAwake();
@@ -1737,14 +1981,34 @@ function toggle() {
   if (wi >= words.length) { wi = 0; flash("▶ Читаю заново"); play(0); return; }
   flash("▶ Читаю"); play(wi);
 }
-function seek(n) {
-  const target = Math.max(0, Math.min(words.length, wi + n));
-  wi = target; flash(n < 0 ? "⏪ Назад" : "⏩ Вперёд");
+function seekTo(target, msg) {
+  if (!words.length) return;
+  target = Math.max(0, Math.min(words.length, Math.round(target)));
+  wi = target;
+  if (msg) flash(msg);
   if (playing) {
     tok++; abortAudio(); const my = tok;
-    pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
+    pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(Math.min(wi, words.length - 1));
     mark(); state(); loop(my, wi);
-  } else mark();
+  } else { mark(); state(); }
+}
+function seek(n) { seekTo(wi + n, n < 0 ? "Назад" : "Вперёд"); }
+function sentAt(w) {
+  if (!words.length) return 0;
+  return sentOf[Math.max(0, Math.min(words.length - 1, w))] || 0;
+}
+function jumpSentence(dir) {
+  if (!words.length) return;
+  const si = sentAt(wi);
+  const r = sentRanges[si] || { start: 0, end: words.length };
+  let target;
+  if (dir > 0) {
+    const nx = sentRanges[si + 1];
+    target = nx ? nx.start : words.length;
+  } else {
+    target = wi > r.start ? r.start : (sentRanges[si - 1] ? sentRanges[si - 1].start : 0);
+  }
+  seekTo(target, dir > 0 ? "Следующая фраза" : "Предыдущая фраза");
 }
 function act(n) {
   if (n === 1) toggle();
@@ -1787,6 +2051,10 @@ function cycleProvider() {
   const list = chain().filter(p => p !== provider);
   if (!list.length) { flash("Другого голоса сейчас нет"); return; }
   const next = list[0];
+  if (next !== "phone" && wordPauseOn()) {
+    S.wordPause = 0;
+    toast("Пауза между словами выключена: она работает только с голосом телефона.", 4500);
+  }
   provider = next; S.eng = next; save();
   pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
   flash(PICON[provider] + " " + (PLABEL[provider] || provider));
@@ -1843,7 +2111,7 @@ window.addEventListener("pagehide", () => { saveLast(); releaseWake(); });
 const pad = $("#rd");
 let taps = 0, tt = null, dn = null, ht = null, isHold = false, swiped = false, lastTap = null;
 pad.onpointerdown = e => {
-  if (e.target.closest("button") || $("#help").classList.contains("on")) return;
+  if (e.target.closest("button,#txt,#help") || $("#help").classList.contains("on")) return;
   dn = { x: e.clientX, y: e.clientY, t: Date.now() }; isHold = false; swiped = false;
   ht = setTimeout(() => {
     isHold = true; held = true;
@@ -1873,10 +2141,12 @@ pad.onpointerup = up; pad.onpointercancel = up;
 $("#rback").onclick = () => { stop(); saveLast(); show("les"); };
 function restartPhoneIfNeeded(restart) {
   try { au.playbackRate = rateG(); } catch (e) {}
-  if (restart && playing && provider === "phone") {
-    tok++; abortAudio(); const my = tok;
-    loop(my, wi);
-  }
+  if (!restart || !playing) return;
+  const np = primaryProvider();
+  if (provider !== "phone" && np === provider) return;
+  provider = np; tok++; abortAudio(); const my = tok;
+  pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
+  state(); loop(my, wi);
 }
 function bumpSpeed(dir) {
   S.speed = clampSpeed((Number(S.speed) || 1) + dir * 0.1);
@@ -1884,13 +2154,88 @@ function bumpSpeed(dir) {
 }
 $("#spm").onclick = () => bumpSpeed(-1);
 $("#spp").onclick = () => bumpSpeed(1);
+$("#spv").onclick = () => { S.speed = 1; save(); state(); restartPhoneIfNeeded(true); flash("Скорость 1×"); };
 $("#engBtn").onclick = cycleProvider;
 $("#hq").onclick = () => $("#help").classList.add("on");
 $("#hclose").onclick = () => $("#help").classList.remove("on");
+$("#playBtn").onclick = toggle;
+$("#prevWord").onclick = () => seek(-1);
+$("#nextWord").onclick = () => seek(1);
+$("#prevSent").onclick = () => jumpSentence(-1);
+$("#nextSent").onclick = () => jumpSentence(1);
+$("#txtBtn").onclick = () => {
+  const box = $("#txt"); if (!box) return;
+  box.classList.add("on");
+  const sp = txtSpans[Math.min(wi, Math.max(0, words.length - 1))];
+  if (sp) setTimeout(() => sp.scrollIntoView({ block: "center" }), 60);
+};
+$("#txtClose").onclick = () => { const box = $("#txt"); if (box) box.classList.remove("on"); };
+$("#txtBody").onclick = e => {
+  const sp = e.target.closest(".tw");
+  if (!sp) return;
+  const i = txtSpans.indexOf(sp);
+  if (i < 0) return;
+  const box = $("#txt"); if (box) box.classList.remove("on");
+  seekTo(i, "Перешёл к слову");
+};
+$("#rset").onclick = () => { drawSet(); show("set"); };
 
 // ===== Настройки =====
 const vsel = $("#gv");
 VOICES.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; vsel.append(o); });
+function updatePauseNote() {
+  const note = $("#wpsNote"); if (!note) return;
+  const lang = (cur && cur.lang) || "pl";
+  const pv = phoneVoiceFor(lang);
+  if (!wordPauseOn()) note.innerHTML = "Выключено. Поставь <b>1 с</b>, чтобы между словами была слышимая пауза для записи.";
+  else if (pv) note.innerHTML = "✅ Пауза <b>" + esc(fmtPause(S.wordPause)) + "</b> между словами. Читалка сама выберет голос телефона.";
+  else note.innerHTML = "⚠️ Нет голоса телефона для этого языка — пауза между словами не сработает. Установи голос выше или используй паузу между фразами.";
+}
+let wpTesting = false;
+async function testWordPause() {
+  if (wpTesting) return;
+  const note = $("#wpsNote"), btn = $("#wpTest");
+  const lang = (cur && cur.lang) || "pl";
+  const v = phoneVoiceFor(lang);
+  if (!v) { note.innerHTML = "❌ Нет голоса телефона. Установи польский голос (инструкция выше) и нажми «Обновить»."; return; }
+  if (!wordPauseOn()) { note.innerHTML = "Сначала поставь паузу, например <b>1 с</b>, и нажми ещё раз."; return; }
+  if (playing) pause();
+  unlock();
+  wpTesting = true; if (btn) btn.disabled = true;
+  const sample = lang === "en" ? ["One", "two", "three"] : ["Jeden", "dwa", "trzy"];
+  const starts = [], ends = [];
+  try {
+    note.textContent = "Говорю три слова с паузой " + fmtPause(S.wordPause) + "…";
+    try { speechSynthesis.cancel(); } catch (e) {}
+    for (const t of sample) {
+      await new Promise((res, rej) => {
+        const u = new SpeechSynthesisUtterance(t);
+        u.voice = v; u.lang = lang === "en" ? "en-US" : "pl-PL"; u.rate = rateP(); u.pitch = 1; u.volume = 1;
+        let done = false;
+        const fin = (ok) => {
+          if (done) return; done = true; clearTimeout(watch);
+          if (!ok) { try { speechSynthesis.cancel(); } catch (e) {} rej(new ApiError("Голос телефона не отвечает", 0, "voice")); }
+          else res(true);
+        };
+        u.onstart = () => starts.push(performance.now());
+        u.onend = () => { ends.push(performance.now()); fin(true); };
+        u.onerror = () => fin(false);
+        const watch = setTimeout(() => fin(false), 8000);
+        try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) { fin(false); }
+      });
+      await sleep(S.wordPause);
+    }
+    const gaps = [];
+    for (let i = 1; i < starts.length; i++) if (ends[i - 1]) gaps.push(Math.round(starts[i] - ends[i - 1]));
+    note.innerHTML = "✅ Пауза " + esc(fmtPause(S.wordPause)) +
+      (gaps.length ? " · между словами: " + gaps.join(", ") + " мс" : "") +
+      ". Если пауза короткая — поставь 1,5–2 с.";
+  } catch (e) {
+    note.innerHTML = "❌ " + esc(reason(e));
+  } finally {
+    wpTesting = false; if (btn) btn.disabled = false;
+  }
+}
 function drawSet() {
   $("#key").value = S.key; $("#key2").value = S.key2 || ""; $("#tm").value = S.tm; $("#vm").value = S.vm; vsel.value = S.gv;
   $("#orkey").value = S.orKey || "";
@@ -1904,11 +2249,16 @@ function drawSet() {
   document.querySelectorAll("#engRow button").forEach(b => b.classList.toggle("on", b.dataset.eng === S.eng));
   const lang = (cur && cur.lang) || "pl";
   const pv = phoneVoiceFor(lang);
-  $("#phoneBox").classList.toggle("on", S.eng === "phone" || (S.eng === "auto" && !!pv));
+  const wp = wordPauseOn();
+  $("#phoneBox").classList.toggle("on", S.eng === "phone" || (S.eng === "auto" && !!pv) || (wp && !!pv));
   $("#gtBox").classList.toggle("on", S.eng === "gtrans" || (S.eng === "auto" && !pv && online()));
   $("#gemBox").classList.toggle("on", S.eng === "gemini" || (S.eng === "auto" && !pv && !online() && gemKeys().length > 0));
   const note = $("#engNote");
-  if (S.eng === "auto") {
+  if (wp) {
+    note.innerHTML = pv
+      ? "⏱ Пауза между словами включена → читаю <b>голосом телефона</b> (" + esc(pv.name) + "), даже если выбран Google или Gemini."
+      : "⚠️ Пауза между словами включена, но голоса телефона для этого языка нет. Пауза не сработает: установи голос ниже или выключи её и используй паузу между фразами.";
+  } else if (S.eng === "auto") {
     note.innerHTML = pv ? "Авто: сначала <b>" + esc(pv.name) + "</b> (телефон, бесплатно), потом Google, потом Gemini."
       : (online() ? "Авто: польского голоса в телефоне нет → <b>Google</b> (бесплатно, интернет)." : "Авто: интернета нет и польского голоса нет → попробую Gemini, если есть ключ.");
   } else if (S.eng === "phone" && !pv) note.innerHTML = "⚠️ В телефоне нет польского голоса. Установи его (ниже) или выбери Google.";
@@ -1919,6 +2269,8 @@ function drawSet() {
   $("#spd").value = String(S.speed); $("#spdV").textContent = fmtSpeed(S.speed);
   $("#wps").value = String(S.wordPause); $("#wpsV").textContent = fmtPause(S.wordPause);
   $("#pps").value = String(S.phrasePause); $("#ppsV").textContent = fmtPause(S.phrasePause);
+  const gt = $("#gthink"); if (gt) gt.value = S.gthink === "medium" ? "medium" : "low";
+  updatePauseNote();
   $("#norm").checked = !!S.norm; $("#resume").checked = !!S.resume; $("#autofb").checked = !!S.autofb; $("#cont").checked = !!S.cont;
   drawPhoneVoices();
   drawGstat();
@@ -1948,7 +2300,13 @@ $("#orTest").onclick = testOR;
 $("#orLoad").onclick = () => loadOrModels(false);
 $("#gmLoad").onclick = () => loadGemModels(false);
 vsel.onchange = () => { S.gv = vsel.value; save(); testGem(); };
-document.querySelectorAll("#engRow button").forEach(b => b.onclick = () => { S.eng = b.dataset.eng; save(); drawSet(); });
+document.querySelectorAll("#engRow button").forEach(b => b.onclick = () => {
+  if (b.dataset.eng !== "phone" && wordPauseOn()) {
+    S.wordPause = 0;
+    toast("Пауза между словами выключена: она работает только с голосом телефона.", 4500);
+  }
+  S.eng = b.dataset.eng; save(); drawSet();
+});
 $("#pvoice").onchange = e => { S.pvoice = e.target.value; save(); drawSet(); testPhone(); };
 $("#pvoiceRefresh").onclick = () => { refreshVoices(); toast("Список голосов обновлён"); };
 $("#pvoiceTest").onclick = testPhone;
@@ -1965,11 +2323,11 @@ $("#autofb").onchange = e => { S.autofb = e.target.checked; save(); };
 $("#cont").onchange = e => { S.cont = e.target.checked; save(); };
 function setReading(speed, wordPause, phrasePause) {
   S.speed = clampSpeed(speed);
-  S.wordPause = Math.min(1500, Math.max(0, Math.round(wordPause / 50) * 50));
+  S.wordPause = Math.min(2000, Math.max(0, Math.round(wordPause / 50) * 50));
   S.phrasePause = Math.min(3000, Math.max(0, Math.round(phrasePause / 100) * 100));
   save(); drawSet(); restartPhoneIfNeeded(true);
 }
-$("#readSlow").onclick = () => { setReading(0.5, 400, 700); toast("Медленный режим: 0.5×, паузы для записи", 4000); };
+$("#readSlow").onclick = () => { setReading(0.5, 1000, 700); toast("Медленный режим: 0.5×, пауза между словами 1 с", 4000); };
 $("#readNormal").onclick = () => { setReading(1, 0, 0); toast("Обычный темп чтения"); };
 $("#spd").oninput = e => {
   S.speed = clampSpeed(e.target.value);
@@ -1978,14 +2336,23 @@ $("#spd").oninput = e => {
 };
 $("#spd").onchange = () => restartPhoneIfNeeded(true);
 $("#wps").oninput = e => {
-  S.wordPause = Math.min(1500, Math.max(0, Math.round((Number(e.target.value) || 0) / 50) * 50));
-  $("#wpsV").textContent = fmtPause(S.wordPause); save();
+  S.wordPause = Math.min(2000, Math.max(0, Math.round((Number(e.target.value) || 0) / 50) * 50));
+  $("#wpsV").textContent = fmtPause(S.wordPause);
+  updatePauseNote(); save();
 };
-$("#wps").onchange = () => restartPhoneIfNeeded(true);
+$("#wps").onchange = () => { restartPhoneIfNeeded(true); };
+document.querySelectorAll("#wpresets button").forEach(b => b.onclick = () => {
+  S.wordPause = Math.min(2000, Math.max(0, Number(b.dataset.wp) || 0));
+  const w = $("#wps"); if (w) w.value = String(S.wordPause);
+  const wv = $("#wpsV"); if (wv) wv.textContent = fmtPause(S.wordPause);
+  updatePauseNote(); save(); restartPhoneIfNeeded(true);
+});
+$("#wpTest").onclick = testWordPause;
 $("#pps").oninput = e => {
   S.phrasePause = Math.min(3000, Math.max(0, Math.round((Number(e.target.value) || 0) / 100) * 100));
   $("#ppsV").textContent = fmtPause(S.phrasePause); save();
 };
+$("#gthink").onchange = e => { S.gthink = e.target.value === "medium" ? "medium" : "low"; save(); };
 $("#ver").textContent = "Версия " + VER + " · голоса: телефон / Google / Gemini · резерв: OpenRouter";
 
 let orLoading = false;
