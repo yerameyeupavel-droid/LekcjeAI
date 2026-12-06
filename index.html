@@ -82,6 +82,7 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
 .tg{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tx);margin:0;line-height:1.3}
 .tg input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ac);flex:none}
 .tgl{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px;margin:0}
 details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
 summary{cursor:pointer;font-weight:600;font-size:14px}
 details p,details ol{font-size:13px;color:var(--mut);line-height:1.45;margin:8px 0 0}
@@ -175,6 +176,20 @@ details li{margin:3px 0}
 
  <label>Сколько слов показывать крупно</label>
  <div class="row" id="grpRow"></div>
+
+ <div class="box2" id="readBox">
+  <label for="spd">Скорость чтения: <b id="spdV">0.75×</b></label>
+  <input type="range" id="spd" min="0.25" max="1.5" step="0.05" value="0.75">
+  <p class="mini">0.3× — очень медленно, 0.6× — удобно записывать, 1× — обычная скорость.</p>
+  <label for="wps">Пауза между словами: <b id="wpsV">выкл</b></label>
+  <input type="range" id="wps" min="0" max="1500" step="50" value="0">
+  <p class="mini">Для голоса телефона. Поставь 300–600 мс, чтобы успевать писать каждое слово.</p>
+  <label for="pps">Пауза между фразами: <b id="ppsV">выкл</b></label>
+  <input type="range" id="pps" min="0" max="3000" step="100" value="0">
+  <p class="mini">Для всех голосов. 500–1000 мс — успеваешь записать фразу.</p>
+  <div class="row"><button class="sec" id="readSlow">🐢 Медленно для записи</button><button class="sec" id="readNormal">Обычный темп</button></div>
+  <p class="mini" id="readNote">Медленный режим: 0.5×, пауза между словами 400 мс, между фразами 700 мс.</p>
+ </div>
 
  <label for="tm">Модель, которая решает задания</label>
  <input type="text" id="tm" placeholder="gemini-3.8-flash" spellcheck="false">
@@ -277,7 +292,8 @@ details li{margin:3px 0}
   <p>👉 Свайп вправо: вперёд на 5 слов</p>
   <p>👆👆 2 касания: следующее задание</p>
   <p>👆👆👆 3 касания: предыдущее задание</p>
-  <p>👆×5: решить всё заново (спросит подтверждение)</p>
+  <p>👆×5: решить всё заново по сохранённым фото и теме (спросит подтверждение)</p>
+  <p>Кнопки − / + сверху: скорость чтения</p>
   <p>Кнопка 📱/🌐/✨ сверху: сменить голос</p>
   <button class="big" id="hclose">Понятно</button>
  </div>
@@ -297,7 +313,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = "lekcje-v3";
 const OLDKEY = "lekcje-v2";
-const VER = "4.3";
+const VER = "4.4";
 
 // ===== Настройки и уроки =====
 const DEFS = [
@@ -309,12 +325,11 @@ const DEFS = [
  ["Fizyka","⚛️","pl","Podawaj tylko rozwiązanie: dane, wzór, podstawienie liczb, wynik z jednostką, krok po kroku, bez wyjaśnień i opisów. Pokaż tylko niezbędne kroki, bez zbędnych przekształceń. Wzory zapisuj prosto, w jednej linii."]
 ];
 const VOICES = ["Kore","Zephyr","Puck","Charon","Leda","Aoede","Callirrhoe","Achernar","Sulafat","Vindemiatrix","Gacrux","Despina","Erinome","Iapetus","Orus","Schedar","Achird","Algieba","Fenrir","Autonoe","Enceladus","Umbriel","Algenib","Rasalgethi","Laomedeia","Alnilam","Pulcherrima","Zubenelgenubi","Sadachbia","Sadaltager"];
-const SP = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const S = {
   key: "", key2: "", tm: "gemini-3.8-flash", vm: "gemini-3.8-flash-tts", gv: "Kore",
   orKey: "", orModel: "nvidia/nemotron-3.5-super-vl:free", orList: [], orListAt: 0,
   gmList: [], gmListAt: 0,
-  eng: "auto", grp: 3, speed: 1, lessons: [], pvoice: "",
+  eng: "auto", grp: 3, speed: 0.75, speedV: 1, wordPause: 0, phrasePause: 0, lessons: [], pvoice: "",
   norm: true, resume: true, autofb: true, cont: false,
   stats: { date: "", tts: 0, solve: 0 }, last: null
 };
@@ -329,8 +344,20 @@ function load() {
     if (o.grp < 2) o.grp = 3;
     Object.assign(S, o);
   }
-  S.gmList = (Array.isArray(S.gmList) ? S.gmList : []).map(x => typeof x === "string" ? x : (x && x.id) || "").filter(Boolean).slice(0, 20);
+  if (!Number.isFinite(S.speed)) S.speed = 0.75;
+  S.speed = Math.min(1.5, Math.max(0.25, S.speed));
+  if (!o || !o.speedV) {
+    if (!o || o.speed === 1 || o.speed == null) S.speed = 0.75;
+    S.speedV = 1;
+  }
+  if (!Number.isFinite(S.wordPause)) S.wordPause = 0;
+  S.wordPause = Math.min(1500, Math.max(0, Math.round(S.wordPause / 50) * 50));
+  if (!Number.isFinite(S.phrasePause)) S.phrasePause = 0;
+  S.phrasePause = Math.min(3000, Math.max(0, Math.round(S.phrasePause / 100) * 100));
+  S.gmList = (Array.isArray(S.gmList) ? S.gmList : []).map(x => typeof x === "string" ? x : (x && x.id) || "").filter(Boolean)
+    .sort((a, b) => gemModelRank(a) - gemModelRank(b)).slice(0, 20);
   S.orList = (Array.isArray(S.orList) ? S.orList : []).map(x => typeof x === "string" ? { id: x, name: x } : x).filter(x => x && x.id).slice(0, 40);
+  if (!S.orModel || /nemotron-3-nano|particle-1|openrouter\/free/i.test(S.orModel)) S.orModel = "nvidia/nemotron-3.5-super-vl:free";
   if (!Number.isFinite(S.gmListAt)) S.gmListAt = 0;
   if (!Number.isFinite(S.orListAt)) S.orListAt = 0;
   S.lessons = (Array.isArray(S.lessons) ? S.lessons : []).filter(l => l && typeof l === "object");
@@ -345,6 +372,7 @@ function load() {
   });
   if (!S.lessons.length) S.lessons = DEFS.map((d, i) => ({ id: "l" + i, name: d[0], emoji: d[1], lang: d[2], ins: d[3] }));
   if (!S.lessons.some(l => l.lang === "pl")) S.lessons[0].lang = "pl";
+  save();
 }
 let cur = null, photos = [], photoTopic = "", tasks = [], ti = 0, wi = 0, words = [], flatText = "";
 let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null;
@@ -536,7 +564,7 @@ async function resumeLast() {
   cur = S.lessons.find(l => l.id === L.lessonId) || { id: L.lessonId || "tmp", name: L.name || "Урок", emoji: "📚", lang: L.lang || "pl", ins: "" };
   if (!lastPhotos.length) {
     const ls = await idbGet("misc", "lastSolve");
-    if (ls && ls.blobs && ls.blobs.length && Date.now() - (ls.at || 0) < 24 * 3600e3) {
+    if (ls && Array.isArray(ls.blobs) && ls.blobs.length) {
       lastPhotos = ls.blobs.slice(); lastTopic = ls.topic || ""; lastLessonId = ls.lessonId || ""; lastSolveProvider = ls.provider || "";
     }
   }
@@ -888,9 +916,11 @@ function modelList() {
 function gemModelRank(name) {
   const n = String(name || "").toLowerCase();
   const ver = parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
+  const weak = /lite|nano|small|tiny|flash-8b/.test(n) ? 1 : 0;
   const kind = /flash/.test(n) ? 0 : /pro/.test(n) ? 1 : 2;
   const latest = /latest/.test(n) ? 1 : 0;
-  return kind * 100000 + (100 - ver) * 10 - latest;
+  // Сначала новые версии, внутри версии flash (быстрее), затем pro. Слабые модели — в конце.
+  return weak * 1e9 + (100 - ver) * 1e5 + kind * 1e3 - latest;
 }
 let gmLoading = false;
 async function loadGemModels(silent) {
@@ -942,9 +972,10 @@ function gemKeys() {
 }
 function orReady() { return !!String(S.orKey || "").trim(); }
 function orModelList() {
-  const fallback = ["nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"];
+  const fallback = ["nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "openrouter/free"];
   const fetched = (Array.isArray(S.orList) ? S.orList : []).map(x => typeof x === "string" ? x : (x && x.id)).filter(Boolean);
-  const list = [String(S.orModel || "").trim(), ...fetched.slice(0, 6), ...fallback].filter(Boolean);
+  const good = fetched.filter(id => !/nano|mini|lite|small|tiny|particle|openrouter\/free/i.test(id));
+  const list = [String(S.orModel || "").trim(), ...good.slice(0, 6), ...fallback].filter(Boolean);
   return [...new Set(list)].slice(0, 5);
 }
 function attemptTag(k) { return hash(String(k || "")).slice(0, 8); }
@@ -1115,6 +1146,9 @@ function buildSolvePrompt(topic) {
     "Instrukcja ucznia: " + ((cur && cur.ins) || "") + "\n" +
     (topic && topic.trim() ? "Temat pracy podany przez ucznia: " + topic.trim() + ".\n" : "") +
     "Język odpowiedzi: " + (isEn ? "angielski" : "polski") + ".\n" +
+    "Poziom języka: B1. " + (isEn
+      ? "Use simple B1 English: short sentences (max 12 words), common words, so the student can write the answer down while listening. Explain difficult terms right away in simpler words."
+      : "Używaj prostego polskiego na poziomie B1: krótkie zdania (maksymalnie 12 słów), popularne słowa, żeby uczeń mógł zapisać odpowiedź ze słuchu. Trudne terminy wyjaśniaj od razu prostszymi słowami.") + "\n" +
     "Zasady: rozwiąż wszystkie zadania po kolei. W matematyce i fizyce sprawdź wynik w pamięci (podstawienie lub działanie odwrotne); jeśli sprawdzenie się nie zgadza, popraw rozwiązanie. Odpowiedź ma być zwykłym tekstem do przepisania ręcznie i przeczytania na głos: bez markdown, gwiazdek, tabel, wypunktowań i emoji.\n" +
     (isEn ? "Pisz poprawną angielszczyzną, krótko, pełnymi zdaniami." : "Pisz krótko, pełnymi zdaniami, z poprawnymi polskimi znakami. Unikaj skrótów, których nie da się przeczytać na głos.") +
     " Nie dodawaj zadań, których nie ma na zdjęciach.\n" +
@@ -1128,6 +1162,9 @@ function buildVerifyPrompt(list, topic) {
     "Instrukcja ucznia: " + ((cur && cur.ins) || "") + "\n" +
     (topic && topic.trim() ? "Temat pracy: " + topic.trim() + ".\n" : "") +
     "Język odpowiedzi: " + (isEn ? "angielski" : "polski") + ".\n" +
+    "Poziom języka: B1. " + (isEn
+      ? "Keep simple B1 English: short sentences, common words, easy to write down from listening. Explain difficult terms in simpler words."
+      : "Utrzymaj prosty polski na poziomie B1: krótkie zdania, popularne słowa, łatwe do zapisania ze słuchu. Trudne terminy wyjaśniaj prostszymi słowami.") + "\n" +
     "Zasady: jeśli propozycja jest poprawna, zwróć ją bez zmian. Jeśli jest błąd, popraw tylko błędne fragmenty i podaj pełne poprawione rozwiązanie. Nie dodawaj nowych zadań, zachowaj tę samą liczbę zadań i format. Odpowiedź ma być zwykłym tekstem do przepisania i przeczytania na głos: bez markdown, gwiazdek, tabel i emoji.\n" +
     'Zwróć WYŁĄCZNIE JSON: {"tasks":[{"title":"...","answer":"..."}]}\n\nPROPOZYCJA DO SPRAWDZENIA:\n' + prev;
 }
@@ -1304,8 +1341,11 @@ function unlock() {
   au.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
   au.play().catch(() => {});
 }
-const rateG = () => Math.min(3, Math.max(0.5, S.speed * (held ? 2 : 1)));
-const rateP = () => Math.min(2, Math.max(0.5, S.speed * (held ? 1.6 : 1)));
+const rateG = () => Math.min(3, Math.max(0.25, S.speed * (held ? 2 : 1)));
+const rateP = () => Math.min(2, Math.max(0.25, S.speed * (held ? 1.6 : 1)));
+function fmtSpeed(v) { return String(Math.round((Number(v) || 1) * 100) / 100) + "×"; }
+function fmtPause(ms) { return Number(ms) > 0 ? Math.round(Number(ms)) + " мс" : "выкл"; }
+function clampSpeed(v) { v = Number(v); if (!Number.isFinite(v)) v = 0.75; return Math.min(1.5, Math.max(0.25, Math.round(v * 100) / 100)); }
 function abortAudio() {
   try { au.pause(); } catch (e) {}
   if (audioDone) { const f = audioDone; audioDone = null; f("stale"); }
@@ -1492,7 +1532,7 @@ function state(msg) {
   else if (playing) el.textContent = "читаю… " + lab;
   else if (wi >= words.length) el.textContent = "прочитано · 1 касание — повторить · 2 — дальше";
   else el.textContent = "нажми, чтобы читать · " + lab;
-  $("#spv").textContent = S.speed + "×";
+  $("#spv").textContent = fmtSpeed(S.speed);
   $("#engBtn").textContent = PICON[provider] || "📱";
 }
 function flash(t) { const f = $("#flash"); f.textContent = t; f.classList.remove("f"); void f.offsetWidth; f.classList.add("f"); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
@@ -1503,14 +1543,11 @@ function saveLast() {
 }
 
 // ===== Воспроизведение =====
-async function speakPiece(p, my) {
+function speakUtterance(text, voice, lang, my, onBoundary) {
   return new Promise((res, rej) => {
-    if (!("speechSynthesis" in window)) return rej(new ApiError("Нет синтеза речи", 0, "voice"));
-    const v = phoneVoiceFor((cur && cur.lang) || "pl");
-    if (!v) return rej(new ApiError("Нет голоса для этого языка", 0, "voice"));
-    const u = new SpeechSynthesisUtterance(p.spoken);
-    u.lang = (cur && cur.lang) === "en" ? "en-US" : "pl-PL";
-    u.voice = v; u.rate = rateP(); u.pitch = 1; u.volume = 1;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "en" ? "en-US" : "pl-PL";
+    u.voice = voice; u.rate = rateP(); u.pitch = 1; u.volume = 1;
     let started = false, done = false;
     const finish = (ok, hard) => {
       if (done) return; done = true; clearTimeout(watch);
@@ -1519,21 +1556,49 @@ async function speakPiece(p, my) {
       ok ? res("end") : rej(new ApiError("Голос телефона не отвечает", 0, "voice"));
     };
     u.onstart = () => { started = true; };
-    u.onboundary = (e) => {
-      if (my !== tok) return;
-      if (e.name && e.name !== "word" && e.name !== "sentence") return;
-      const len = p.spoken.length || 1;
-      const r = Math.max(0, Math.min(1, (e.charIndex || 0) / len));
-      wi = Math.max(p.start, Math.min(p.end - 1, p.start + Math.floor(r * (p.end - p.start))));
-      mark();
-    };
+    if (onBoundary) u.onboundary = (e) => { if (my !== tok || done) return; onBoundary(e); };
     u.onend = () => finish(true, false);
     u.onerror = (e) => { if (e && /interrupted|canceled/i.test(e.error || "")) finish(true, false); else finish(false, true); };
-    const ms = 6000 + p.spoken.length * 150 / Math.max(0.5, u.rate);
+    const ms = 6000 + text.length * 150 / Math.max(0.25, u.rate);
     const watch = setTimeout(() => { if (!started) finish(false, true); else finish(true, true); }, ms);
     window._utt = u;
-    try { speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); }
+    try { speechSynthesis.resume(); speechSynthesis.speak(u); }
     catch (e) { finish(false, true); }
+  });
+}
+async function speakPiece(p, my, fromHint) {
+  if (!("speechSynthesis" in window)) throw new ApiError("Нет синтеза речи", 0, "voice");
+  const lang = (cur && cur.lang) || "pl";
+  const v = phoneVoiceFor(lang);
+  if (!v) throw new ApiError("Нет голоса для этого языка", 0, "voice");
+  const start = (fromHint != null && fromHint > p.start && fromHint < p.end) ? fromHint : p.start;
+  const spoken = start > p.start ? speakable(words.slice(start, p.end).join(" "), lang) : p.spoken;
+  try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (e) {}
+  const wp = Math.max(0, Number(S.wordPause) || 0);
+  if (wp > 0) {
+    for (let i = start; i < p.end; i++) {
+      if (my !== tok) return "stale";
+      wi = i; mark();
+      const token = words[i] || "";
+      const txt = /[0-9a-ząćęłńóśźż]/i.test(token) ? speakable(token, lang).trim() : "";
+      if (txt) {
+        const r = await speakUtterance(txt, v, lang, my);
+        if (r === "stale") return "stale";
+      }
+      let gap = wp;
+      if (/[.!?…]$/.test(token)) gap += Math.max(300, wp);
+      else if (/[,;:]$/.test(token)) gap += Math.max(150, Math.round(wp / 2));
+      if (gap > 0) await sleep(gap);
+      if (my !== tok) return "stale";
+    }
+    return "end";
+  }
+  return await speakUtterance(spoken, v, lang, my, e => {
+    if (e.name && e.name !== "word" && e.name !== "sentence") return;
+    const len = spoken.length || 1;
+    const r = Math.max(0, Math.min(1, (e.charIndex || 0) / len));
+    wi = Math.max(start, Math.min(p.end - 1, start + Math.floor(r * (p.end - start))));
+    mark();
   });
 }
 async function playUrlPiece(url, p, my, fromHint) {
@@ -1599,7 +1664,7 @@ async function loop(my, startHint) {
     const p = pieces[pi];
     try {
       lastKind = p.kind;
-      if (p.kind === "speak") await speakPiece(p, my);
+      if (p.kind === "speak") await speakPiece(p, my, fromHint);
       else {
         if (provider === "gemini") state("готовлю голос Gemini…");
         const url = await p.getUrl();
@@ -1610,6 +1675,11 @@ async function loop(my, startHint) {
       fromHint = null;
       if (my !== tok) return;
       wi = Math.max(wi, p.end); pi++; mark();
+      const gap = Math.max(0, Number(S.phrasePause) || 0);
+      if (gap > 0 && pi < pieces.length && my === tok) {
+        await sleep(gap);
+        if (my !== tok) return;
+      }
     } catch (e) {
       if (my !== tok) return;
       if (e.code === "stale") return;
@@ -1671,8 +1741,7 @@ function seek(n) {
   const target = Math.max(0, Math.min(words.length, wi + n));
   wi = target; flash(n < 0 ? "⏪ Назад" : "⏩ Вперёд");
   if (playing) {
-    tok++; abortAudio();
-    tok++; const my = tok;
+    tok++; abortAudio(); const my = tok;
     pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
     mark(); state(); loop(my, wi);
   } else mark();
@@ -1686,10 +1755,33 @@ function act(n) {
     if (ti > 0) { loadTask(ti - 1); flash("⏮ Предыдущее задание"); }
     else flash("Это первое задание");
   } else if (n >= 5) {
-    stop();
-    if (!photos.length && !lastPhotos.length) { flash("Фото не сохранились — сделай новое"); show("cam"); return; }
-    dialog("Решить всё заново?", "Отправлю сохранённые фото ещё раз. Это один запрос ИИ, ответы заменятся.", "Решить", () => { flash("🔄 Решаю заново…"); setTimeout(generate, 300); }, false);
+    reSolveLast();
   }
+}
+async function reSolveLast() {
+  stop();
+  if (!lastPhotos.length) {
+    const ls = await idbGet("misc", "lastSolve");
+    if (ls && Array.isArray(ls.blobs) && ls.blobs.length) {
+      lastPhotos = ls.blobs.slice(); lastTopic = ls.topic || ""; lastLessonId = ls.lessonId || ""; lastSolveProvider = ls.provider || "";
+    }
+  }
+  if (!lastPhotos.length) {
+    const pp = await idbGet("misc", "photos");
+    if (pp && Array.isArray(pp.blobs) && pp.blobs.length) {
+      photos = pp.blobs.slice(); photoTopic = pp.topic || "";
+      lastPhotos = photos.slice(); lastTopic = photoTopic; lastLessonId = cur ? cur.id : lastLessonId;
+    }
+  }
+  if (!lastPhotos.length) { flash("Сохранённых фото нет — сделай новое"); show("cam"); return; }
+  if (lastLessonId && cur && lastLessonId !== cur.id) {
+    toast("Сохранённые фото от другого урока. Сделай новое фото.", 4500);
+    show("cam");
+    return;
+  }
+  const topic = lastTopic ? "Тема: " + lastTopic + ". " : "";
+  dialog("Решить всё заново?", topic + "Отправлю сохранённые фото и тему ещё раз. Это один запрос ИИ, ответы заменятся.", "Решить",
+    () => { flash("🔄 Решаю заново…"); setTimeout(generate, 300); }, false);
 }
 function cycleProvider() {
   const list = chain().filter(p => p !== provider);
@@ -1702,7 +1794,6 @@ function cycleProvider() {
 }
 function openReader() {
   show("rd"); ti = Math.min(ti, tasks.length - 1); loadTask(ti);
-  if (!localStorage.getItem(KEY + "h")) { $("#help").classList.add("on"); try { localStorage.setItem(KEY + "h", 1); } catch (e) {} }
 }
 
 // ===== Экран, блокировка, Media Session =====
@@ -1780,8 +1871,19 @@ function up(e) {
 }
 pad.onpointerup = up; pad.onpointercancel = up;
 $("#rback").onclick = () => { stop(); saveLast(); show("les"); };
-$("#spm").onclick = () => { S.speed = SP[Math.max(0, SP.indexOf(S.speed) - 1)]; save(); state(); au.playbackRate = rateG(); };
-$("#spp").onclick = () => { S.speed = SP[Math.min(SP.length - 1, SP.indexOf(S.speed) + 1)]; save(); state(); au.playbackRate = rateG(); };
+function restartPhoneIfNeeded(restart) {
+  try { au.playbackRate = rateG(); } catch (e) {}
+  if (restart && playing && provider === "phone") {
+    tok++; abortAudio(); const my = tok;
+    loop(my, wi);
+  }
+}
+function bumpSpeed(dir) {
+  S.speed = clampSpeed((Number(S.speed) || 1) + dir * 0.1);
+  save(); state(); restartPhoneIfNeeded(true);
+}
+$("#spm").onclick = () => bumpSpeed(-1);
+$("#spp").onclick = () => bumpSpeed(1);
 $("#engBtn").onclick = cycleProvider;
 $("#hq").onclick = () => $("#help").classList.add("on");
 $("#hclose").onclick = () => $("#help").classList.remove("on");
@@ -1814,6 +1916,9 @@ function drawSet() {
   else note.textContent = "";
   const r = $("#grpRow"); r.textContent = "";
   [2, 3, 4, 5].forEach(n => { const b = document.createElement("button"); b.className = "sec" + (n === S.grp ? " sel" : ""); b.textContent = n; b.onclick = () => { S.grp = n; save(); drawSet(); mark(); }; r.append(b); });
+  $("#spd").value = String(S.speed); $("#spdV").textContent = fmtSpeed(S.speed);
+  $("#wps").value = String(S.wordPause); $("#wpsV").textContent = fmtPause(S.wordPause);
+  $("#pps").value = String(S.phrasePause); $("#ppsV").textContent = fmtPause(S.phrasePause);
   $("#norm").checked = !!S.norm; $("#resume").checked = !!S.resume; $("#autofb").checked = !!S.autofb; $("#cont").checked = !!S.cont;
   drawPhoneVoices();
   drawGstat();
@@ -1858,6 +1963,29 @@ $("#norm").onchange = e => { S.norm = e.target.checked; save(); };
 $("#resume").onchange = e => { S.resume = e.target.checked; save(); };
 $("#autofb").onchange = e => { S.autofb = e.target.checked; save(); };
 $("#cont").onchange = e => { S.cont = e.target.checked; save(); };
+function setReading(speed, wordPause, phrasePause) {
+  S.speed = clampSpeed(speed);
+  S.wordPause = Math.min(1500, Math.max(0, Math.round(wordPause / 50) * 50));
+  S.phrasePause = Math.min(3000, Math.max(0, Math.round(phrasePause / 100) * 100));
+  save(); drawSet(); restartPhoneIfNeeded(true);
+}
+$("#readSlow").onclick = () => { setReading(0.5, 400, 700); toast("Медленный режим: 0.5×, паузы для записи", 4000); };
+$("#readNormal").onclick = () => { setReading(1, 0, 0); toast("Обычный темп чтения"); };
+$("#spd").oninput = e => {
+  S.speed = clampSpeed(e.target.value);
+  $("#spdV").textContent = fmtSpeed(S.speed);
+  save(); try { au.playbackRate = rateG(); } catch (x) {}
+};
+$("#spd").onchange = () => restartPhoneIfNeeded(true);
+$("#wps").oninput = e => {
+  S.wordPause = Math.min(1500, Math.max(0, Math.round((Number(e.target.value) || 0) / 50) * 50));
+  $("#wpsV").textContent = fmtPause(S.wordPause); save();
+};
+$("#wps").onchange = () => restartPhoneIfNeeded(true);
+$("#pps").oninput = e => {
+  S.phrasePause = Math.min(3000, Math.max(0, Math.round((Number(e.target.value) || 0) / 100) * 100));
+  $("#ppsV").textContent = fmtPause(S.phrasePause); save();
+};
 $("#ver").textContent = "Версия " + VER + " · голоса: телефон / Google / Gemini · резерв: OpenRouter";
 
 let orLoading = false;
@@ -1865,8 +1993,18 @@ const OR_NAMES = {
   "nvidia/nemotron-3.5-super-vl:free": "NVIDIA Nemotron 3.5 Super VL",
   "google/gemma-4-31b-it:free": "Google Gemma 4 31B",
   "google/gemma-4-26b-a4b-it:free": "Google Gemma 4 26B",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "NVIDIA Nemotron 3 Nano Omni"
+  "openrouter/free": "OpenRouter Free Router"
 };
+function orModelRank(id, ctx) {
+  const n = String(id || "").toLowerCase();
+  if (n === "openrouter/free") return -5000 + Math.min(1000, (ctx || 0) / 10000);
+  let score = 0;
+  const strong = Object.keys(OR_NAMES).indexOf(id);
+  if (strong >= 0) score += 10000 - strong * 100;
+  if (/gemini|gemma-4|nemotron.*(super|vl)|qwen.*vl|llama.*(vision|4)|pixtral|mistral.*vision|internvl|glm.*v/i.test(n)) score += 1000;
+  if (/nano|mini|lite|small|tiny|(?:^|[^0-9])[1-8]b(?:[^0-9]|$)|particle/i.test(n)) score -= 2500;
+  return score + Math.min(1000, (ctx || 0) / 10000);
+}
 function orDefaultList() {
   return Object.keys(OR_NAMES).map(id => ({ id, name: OR_NAMES[id] + " · бесплатно" }));
 }
@@ -1909,9 +2047,7 @@ async function loadOrModels(silent) {
       return Number(p.prompt) === 0 && Number(p.completion) === 0 && mods.includes("image") && out.includes("text") &&
         !/lyria|music|embed|whisper|tts|audio-only/i.test(id) && !/^stealth\//.test(id);
     });
-    const pref = Object.keys(OR_NAMES);
-    const rank = id => { const i = pref.indexOf(id); return i >= 0 ? i : 50; };
-    free.sort((a, b) => rank(a.id) - rank(b.id) || ((b.context_length || 0) - (a.context_length || 0)));
+    free.sort((a, b) => orModelRank(b.id, b.context_length) - orModelRank(a.id, a.context_length) || ((b.context_length || 0) - (a.context_length || 0)));
     const list = free.slice(0, 24).map(m => ({ id: m.id, name: m.name || m.id }));
     if (!list.length) throw new ApiError("бесплатных моделей с фото не найдено", 0, "empty");
     S.orList = list; S.orListAt = Date.now(); save();
@@ -2148,7 +2284,7 @@ setTimeout(() => { drawHome(); refreshVoices(); drawGstat(); maybeLoadOrModels()
     drawResume();
   }
   const ls = await idbGet("misc", "lastSolve");
-  if (ls && ls.blobs && ls.blobs.length && Date.now() - (ls.at || 0) < 24 * 3600e3) {
+  if (ls && Array.isArray(ls.blobs) && ls.blobs.length) {
     lastPhotos = ls.blobs.slice(); lastTopic = ls.topic || ""; lastLessonId = ls.lessonId || ""; lastSolveProvider = ls.provider || "";
     drawThumbs();
   }
