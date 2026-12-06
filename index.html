@@ -86,6 +86,14 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
 #help{position:absolute;inset:0;background:var(--bg);padding:24px;display:none;flex-direction:column;gap:10px;z-index:5;overflow:auto}
 #help.on{display:flex}
 #help p{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+/* режим одной кнопки: на экране нет текста, только большая кнопка */
+#solo{position:absolute;inset:0;z-index:7;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#rd.solo>#solo{display:flex}
+#rd.solo>*:not(#solo){display:none!important}
+#soloBtn{width:min(78vw,52vh);height:min(78vw,52vh);min-width:180px;min-height:180px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;box-shadow:0 18px 60px #0003,0 0 0 10px color-mix(in srgb,var(--ac) 14%,transparent);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#soloBtn:active{transform:scale(.97)}
+#soloIco{font-size:min(17vw,11vh);line-height:1;opacity:.92;pointer-events:none}
+body.solo-mode #toast,body.solo-mode #dlg{display:none!important}
 #wpresets .sec{padding:9px 4px;font-size:13px}
 #wpsNote{margin-top:-2px}
 /* настройки */
@@ -209,7 +217,7 @@ details li{margin:3px 0}
    <button class="sec" data-wp="1500">1,5 с</button>
    <button class="sec" data-wp="2000">2 с</button>
   </div>
-  <p class="mini" id="wpsNote">Работает с голосом телефона. Если включить паузу, читалка сама выберет телефон — даже если выбран Google или Gemini.</p>
+  <p class="mini" id="wpsNote">Работает с голосом телефона. Если включить паузу, читалка сама выберет телефон — даже если выбран Google или Gemini. Смена голоса паузу не сбрасывает.</p>
   <button class="sec" id="wpTest">▶ Проверить паузу</button>
   <label for="pps">Пауза между фразами: <b id="ppsV">выкл</b></label>
   <input type="range" id="pps" min="0" max="3000" step="100" value="0">
@@ -308,6 +316,7 @@ details li{margin:3px 0}
   <button class="chip" id="rback" aria-label="Назад">←</button>
   <div class="t" id="rtitle"></div>
   <button class="chip" id="engBtn" title="Сменить голос">📱</button>
+  <button class="chip" id="soloOn" title="Режим одной кнопки" aria-label="Режим одной кнопки">🕶</button>
   <button class="chip" id="hq" title="Помощь">?</button>
  </div>
  <div id="prog"><i></i></div>
@@ -347,8 +356,12 @@ details li{margin:3px 0}
   <p>👈 Свайп влево: назад на 5 слов. 👉 Свайп вправо: вперёд на 5 слов.</p>
   <p>👆👆 2 касания: следующее задание. 👆👆👆 3 касания: предыдущее задание.</p>
   <p>👆×5: решить всё заново по сохранённым фото и теме (спросит подтверждение).</p>
-  <p>Пауза между словами работает с голосом телефона. Если она включена, читалка сама выберет телефон.</p>
+  <p>🕶 Режим одной кнопки: на экране не остаётся текста, только большая кнопка. 1 тап — читать/пауза. Свайп ← → — слово назад/вперёд, ↑ ↓ — фраза вперёд/назад. 2 тапа — следующее задание, 3 — предыдущее. Зажать 2,5 с — выйти.</p>
+  <p>Пауза между словами работает с голосом телефона. Если она включена, читалка сама выберет телефон. Смена голоса больше не выключает паузу.</p>
   <button class="big" id="hclose">Понятно</button>
+ </div>
+ <div id="solo" aria-hidden="true">
+  <button id="soloBtn" type="button" aria-label="Читать"><span id="soloIco">▶</span></button>
  </div>
 </section>
 </div>
@@ -366,7 +379,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = "lekcje-v3";
 const OLDKEY = "lekcje-v2";
-const VER = "4.5";
+const VER = "4.6";
 
 // ===== Настройки и уроки =====
 const DEFS = [
@@ -431,7 +444,7 @@ function load() {
 }
 let cur = null, photos = [], photoTopic = "", tasks = [], ti = 0, wi = 0, words = [], flatText = "";
 let sentRanges = [], sentOf = [], txtSpans = [];
-let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null;
+let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null, solo = false;
 let provider = "phone", piecesProvider = "", pieces = [], pi = 0, hint = null, lastKind = "";
 const down = {};
 const urlCache = new Map();
@@ -440,7 +453,10 @@ let dlgYes = null;
 let lastPhotos = [], lastTopic = "", lastLessonId = "", lastSolveProvider = "", verifying = false, verifySeq = 0;
 const aiDown = {};
 
-function show(id) { document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id)); }
+function show(id) {
+  if (id !== "rd" && solo) setSolo(false);
+  document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id));
+}
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.dataset.go === "home") drawHome(); show(b.dataset.go); });
 function toast(t, ms = 3200) {
   const el = $("#toast"); el.textContent = t; el.classList.add("on");
@@ -1759,6 +1775,7 @@ function state(msg) {
   $("#spv").textContent = fmtSpeed(S.speed);
   $("#engBtn").textContent = PICON[provider] || "📱";
   const pb = $("#playBtn"); if (pb) pb.textContent = playing ? "⏸" : "▶";
+  syncSolo();
 }
 function flash(t) { const f = $("#flash"); f.textContent = t; f.classList.remove("f"); void f.offsetWidth; f.classList.add("f"); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
 function saveLast() {
@@ -2048,13 +2065,27 @@ async function reSolveLast() {
     () => { flash("🔄 Решаю заново…"); setTimeout(generate, 300); }, false);
 }
 function cycleProvider() {
+  const lang = (cur && cur.lang) || "pl";
+  // Пауза между словами главнее выбора голоса: пока она включена,
+  // кнопка голоса переключает голоса телефона, а не Google/Gemini.
+  if (wordPauseOn() && phoneVoiceFor(lang)) {
+    const list = voicesFor(lang);
+    const pv = phoneVoiceFor(lang);
+    if (list.length > 1) {
+      const idx = list.findIndex(v => vid(v) === vid(pv));
+      const nextV = list[(idx + 1) % list.length];
+      S.pvoice = vid(nextV); save();
+      flash("📱 " + nextV.name + " · пауза " + fmtPause(S.wordPause));
+    } else {
+      flash("📱 " + pv.name + " · пауза " + fmtPause(S.wordPause) + " (другого голоса телефона нет)");
+    }
+    if (provider !== "phone") { provider = "phone"; pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi); }
+    if (playing) { tok++; abortAudio(); const my = tok; state(); loop(my, wi); } else { state(); }
+    return;
+  }
   const list = chain().filter(p => p !== provider);
   if (!list.length) { flash("Другого голоса сейчас нет"); return; }
   const next = list[0];
-  if (next !== "phone" && wordPauseOn()) {
-    S.wordPause = 0;
-    toast("Пауза между словами выключена: она работает только с голосом телефона.", 4500);
-  }
   provider = next; S.eng = next; save();
   pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
   flash(PICON[provider] + " " + (PLABEL[provider] || provider));
@@ -2111,7 +2142,7 @@ window.addEventListener("pagehide", () => { saveLast(); releaseWake(); });
 const pad = $("#rd");
 let taps = 0, tt = null, dn = null, ht = null, isHold = false, swiped = false, lastTap = null;
 pad.onpointerdown = e => {
-  if (e.target.closest("button,#txt,#help") || $("#help").classList.contains("on")) return;
+  if (solo || e.target.closest("button,#txt,#help") || $("#help").classList.contains("on")) return;
   dn = { x: e.clientX, y: e.clientY, t: Date.now() }; isHold = false; swiped = false;
   ht = setTimeout(() => {
     isHold = true; held = true;
@@ -2121,11 +2152,12 @@ pad.onpointerdown = e => {
   }, 420);
 };
 pad.onpointermove = e => {
-  if (!dn || swiped || isHold) return;
+  if (solo || !dn || swiped || isHold) return;
   const dx = e.clientX - dn.x, dy = e.clientY - dn.y;
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; clearTimeout(ht); seek(dx < 0 ? -5 : 5); }
 };
 function up(e) {
+  if (solo) return;
   if (!dn) return; clearTimeout(ht);
   const moved = Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 20;
   if (isHold) { held = false; try { au.playbackRate = rateG(); } catch (x) {} pad.classList.remove("hold"); }
@@ -2138,6 +2170,102 @@ function up(e) {
   dn = null;
 }
 pad.onpointerup = up; pad.onpointercancel = up;
+
+// ===== Режим одной кнопки =====
+let soloHold = null, soloDn = null, soloSwiped = false, soloTaps = 0, soloTapTimer = null, soloLastTap = null;
+function syncSolo() {
+  const ico = $("#soloIco"), btn = $("#soloBtn");
+  if (!ico || !btn) return;
+  ico.textContent = playing ? "⏸" : "▶";
+  btn.setAttribute("aria-label", playing ? "Пауза" : "Читать");
+}
+function setSolo(on) {
+  on = !!on;
+  if (solo === on) return;
+  solo = on;
+  const rd = $("#rd"), box = $("#solo");
+  if (rd) rd.classList.toggle("solo", on);
+  document.body.classList.toggle("solo-mode", on);
+  if (box) box.setAttribute("aria-hidden", on ? "false" : "true");
+  clearTimeout(soloHold); soloDn = null; soloSwiped = false;
+  clearTimeout(soloTapTimer); soloTapTimer = null;
+  soloTaps = 0; soloLastTap = null;
+  if (on) {
+    const txt = $("#txt"); if (txt) txt.classList.remove("on");
+    const help = $("#help"); if (help) help.classList.remove("on");
+    syncSolo();
+    try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+  } else {
+    toast("Режим одной кнопки выключен");
+  }
+  state();
+}
+function soloDown(e) {
+  if (!solo) return;
+  e.preventDefault(); e.stopPropagation();
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+  soloDn = { x: e.clientX, y: e.clientY, t: Date.now() };
+  soloSwiped = false;
+  clearTimeout(soloHold);
+  soloHold = setTimeout(() => {
+    if (!solo || !soloDn) return;
+    soloSwiped = true; soloDn = null;
+    try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (e) {}
+    setSolo(false);
+  }, 2500);
+}
+function soloMove(e) {
+  if (!solo || !soloDn || soloSwiped) return;
+  e.preventDefault(); e.stopPropagation();
+  const dx = e.clientX - soloDn.x, dy = e.clientY - soloDn.y;
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (Math.max(ax, ay) < 34) return;
+  clearTimeout(soloHold);
+  soloSwiped = true;
+  if (ax > ay) seekTo(wi + (dx < 0 ? -1 : 1), dx < 0 ? "Назад" : "Вперёд");
+  else jumpSentence(dy < 0 ? 1 : -1);
+}
+function soloUp(e) {
+  if (!solo) return;
+  e.preventDefault(); e.stopPropagation();
+  clearTimeout(soloHold);
+  if (!soloDn) { soloSwiped = false; return; }
+  const p = soloDn;
+  const moved = Math.hypot(e.clientX - p.x, e.clientY - p.y) > 18;
+  const wasSwiped = soloSwiped;
+  soloDn = null; soloSwiped = false;
+  if (wasSwiped || moved) return;
+  const near = soloLastTap && Math.hypot(p.x - soloLastTap.x, p.y - soloLastTap.y) < 70 && Date.now() - soloLastTap.t < 380;
+  soloTaps = near ? soloTaps + 1 : 1;
+  soloLastTap = { x: p.x, y: p.y, t: Date.now() };
+  clearTimeout(soloTapTimer);
+  soloTapTimer = setTimeout(() => {
+    const n = soloTaps; soloTaps = 0; soloLastTap = null;
+    if (!solo) return;
+    if (n === 1) toggle();
+    else if (n === 2) act(2);
+    else if (n === 3) act(3);
+    syncSolo();
+  }, 340);
+}
+const soloPad = $("#solo");
+if (soloPad) {
+  soloPad.onpointerdown = soloDown;
+  soloPad.onpointermove = soloMove;
+  soloPad.onpointerup = soloUp;
+  soloPad.onpointercancel = soloUp;
+  soloPad.oncontextmenu = e => e.preventDefault();
+}
+$("#soloOn").onclick = () => {
+  if (!words.length) { toast("Сначала открой задание"); return; }
+  setSolo(!solo);
+};
+window.addEventListener("keydown", e => {
+  if (!solo) return;
+  if (e.key === "Escape") { e.preventDefault(); setSolo(false); }
+  else if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); }
+});
+
 $("#rback").onclick = () => { stop(); saveLast(); show("les"); };
 function restartPhoneIfNeeded(restart) {
   try { au.playbackRate = rateG(); } catch (e) {}
@@ -2188,7 +2316,7 @@ function updatePauseNote() {
   const lang = (cur && cur.lang) || "pl";
   const pv = phoneVoiceFor(lang);
   if (!wordPauseOn()) note.innerHTML = "Выключено. Поставь <b>1 с</b>, чтобы между словами была слышимая пауза для записи.";
-  else if (pv) note.innerHTML = "✅ Пауза <b>" + esc(fmtPause(S.wordPause)) + "</b> между словами. Читалка сама выберет голос телефона.";
+  else if (pv) note.innerHTML = "✅ Пауза <b>" + esc(fmtPause(S.wordPause)) + "</b> между словами. Читалка сама выберет голос телефона; смена голоса паузу не выключает.";
   else note.innerHTML = "⚠️ Нет голоса телефона для этого языка — пауза между словами не сработает. Установи голос выше или используй паузу между фразами.";
 }
 let wpTesting = false;
@@ -2246,13 +2374,17 @@ function drawSet() {
     ? "В запасе Gemini: " + S.gmList.slice(0, 5).join(", ") + ". При сбое основной модели приложение попробует их."
     : "Можно найти все доступные модели Gemini. Это бесплатно и не тратит лимит решений.";
   updateAiNote();
-  document.querySelectorAll("#engRow button").forEach(b => b.classList.toggle("on", b.dataset.eng === S.eng));
   const lang = (cur && cur.lang) || "pl";
   const pv = phoneVoiceFor(lang);
   const wp = wordPauseOn();
-  $("#phoneBox").classList.toggle("on", S.eng === "phone" || (S.eng === "auto" && !!pv) || (wp && !!pv));
-  $("#gtBox").classList.toggle("on", S.eng === "gtrans" || (S.eng === "auto" && !pv && online()));
-  $("#gemBox").classList.toggle("on", S.eng === "gemini" || (S.eng === "auto" && !pv && !online() && gemKeys().length > 0));
+  document.querySelectorAll("#engRow button").forEach(b => {
+    const active = (wp && pv) ? b.dataset.eng === "phone" : b.dataset.eng === S.eng;
+    b.classList.toggle("on", active);
+  });
+  const wpPhone = wp && !!pv;
+  $("#phoneBox").classList.toggle("on", wpPhone || S.eng === "phone" || (S.eng === "auto" && !!pv));
+  $("#gtBox").classList.toggle("on", !wpPhone && (S.eng === "gtrans" || (S.eng === "auto" && !pv && online())));
+  $("#gemBox").classList.toggle("on", !wpPhone && (S.eng === "gemini" || (S.eng === "auto" && !pv && !online() && gemKeys().length > 0)));
   const note = $("#engNote");
   if (wp) {
     note.innerHTML = pv
@@ -2301,9 +2433,9 @@ $("#orLoad").onclick = () => loadOrModels(false);
 $("#gmLoad").onclick = () => loadGemModels(false);
 vsel.onchange = () => { S.gv = vsel.value; save(); testGem(); };
 document.querySelectorAll("#engRow button").forEach(b => b.onclick = () => {
-  if (b.dataset.eng !== "phone" && wordPauseOn()) {
-    S.wordPause = 0;
-    toast("Пауза между словами выключена: она работает только с голосом телефона.", 4500);
+  const lang = (cur && cur.lang) || "pl";
+  if (b.dataset.eng !== "phone" && wordPauseOn() && phoneVoiceFor(lang)) {
+    toast("Пауза между словами сохранена. Пока она включена, читает голос телефона. Выключи паузу, чтобы использовать Google или Gemini.", 6000);
   }
   S.eng = b.dataset.eng; save(); drawSet();
 });
