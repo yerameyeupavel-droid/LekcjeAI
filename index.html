@@ -167,10 +167,11 @@ const DEFS = [
 ];
 const VOICES = ["Kore:Firm","Zephyr:Bright","Puck:Upbeat","Charon:Informative","Leda:Youthful","Aoede:Breezy","Callirrhoe:Easy-going","Achernar:Soft","Sulafat:Warm","Vindemiatrix:Gentle","Gacrux:Mature","Despina:Smooth","Erinome:Clear","Iapetus:Clear","Orus:Firm","Schedar:Even","Achird:Friendly","Algieba:Smooth"];
 const SP = [0.5, 0.75, 1, 1.25, 1.5, 2];
-const S = { key: "", tm: "gemini-3.8-flash", vm: "gemini-3.8-flash-tts", gv: "Kore", mode: "g", grp: 3, speed: 1, lessons: [] };
+const S = { key: "", tm: "gemini-3.6-flash", vm: "gemini-3.8-flash-tts", gv: "Kore", mode: "g", grp: 3, speed: 1, lessons: [] };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  if (S.tm === "gemini-3.8-flash") S.tm = "gemini-3.6-flash";
   if (!S.lessons.length) S.lessons = DEFS.map((d, i) => ({ id: "l" + i, name: d[0], emoji: d[1], lang: d[2], ins: d[3] }));
 }
 let cur = null, photos = [], tasks = [], ti = 0, wi = 0, words = [];
@@ -294,7 +295,7 @@ async function generate() {
       'Zwróć WYŁĄCZNIE JSON bez dodatkowego tekstu: {"tasks":[{"title":"Zadanie 1","answer":"..."}]}';
     const parts = [{ text: prompt }];
     for (const p of photos) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(p) } });
-    const j = await gemRetry([S.tm, "gemini-3.6-flash"], { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json" } });
+    const j = await gemRetry([S.tm, "gemini-3.8-flash"], { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json" } });
     tasks = parseTasks(j.candidates[0].content.parts.filter(p => !p.thought && p.text).map(p => p.text).join(""));
     openReader();
   } catch (e) {
