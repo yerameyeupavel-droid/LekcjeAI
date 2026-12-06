@@ -379,7 +379,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = "lekcje-v3";
 const OLDKEY = "lekcje-v2";
-const VER = "4.8";
+const VER = "4.9";
 
 // ===== Настройки и уроки =====
 const DEFS = [
@@ -444,16 +444,18 @@ function load() {
 }
 let cur = null, photos = [], photoTopic = "", tasks = [], ti = 0, wi = 0, words = [], flatText = "";
 let sentRanges = [], sentOf = [], txtSpans = [];
-let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null, solo = false, taskIntroPending = false;
+let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null, solo = false, taskIntroPending = false, deliberatePauseUntil = 0;
 let provider = "phone", piecesProvider = "", pieces = [], pi = 0, hint = null, lastKind = "";
 const down = {};
 const urlCache = new Map();
+const thumbUrls = [];
 let pendingPhotos = null;
 let dlgYes = null;
 let lastPhotos = [], lastTopic = "", lastLessonId = "", lastSolveProvider = "", verifying = false, verifySeq = 0;
 const aiDown = {};
 
 function show(id) {
+  if (id !== "rd" && verifying) { verifySeq++; verifying = false; }
   if (id !== "rd" && solo) setSolo(false);
   document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id));
 }
@@ -951,9 +953,12 @@ function b64(blob) { return new Promise(r => { const f = new FileReader(); f.onl
 function lastPhotosOk() { return lastPhotos.length > 0 && (!lastLessonId || !cur || lastLessonId === cur.id); }
 function drawThumbs() {
   const t = $("#thumbs"); t.textContent = "";
+  thumbUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+  thumbUrls.length = 0;
   photos.forEach((p, i) => {
     const d = document.createElement("div"); d.className = "th";
-    const im = document.createElement("img"); im.src = URL.createObjectURL(p);
+    const u = URL.createObjectURL(p); thumbUrls.push(u);
+    const im = document.createElement("img"); im.src = u;
     const x = document.createElement("button"); x.textContent = "✕";
     x.onclick = () => { photos.splice(i, 1); drawThumbs(); savePhotos(); };
     d.append(im, x); t.append(d);
@@ -1388,7 +1393,7 @@ async function verifyAnswer() {
   if (!independent) toast("Второго ИИ нет — проверю тем же. Для независимой проверки добавь резерв OpenRouter.", 5500);
   else if (!preferredUp) toast("Второй ИИ сейчас в лимите — проверю доступным. Это может быть тот же сервис.", 6000);
   const norm = list => JSON.stringify((list || []).map(t => ({ title: String((t && t.title) || "").trim(), answer: String((t && t.answer) || "").replace(/\s+/g, " ").trim() })));
-  const old = norm(tasks), oldWi = wi;
+  const old = norm(tasks), oldWi = wi, oldTi = ti;
   const myVerify = ++verifySeq;
   verifying = true; state(); keepAwake();
   try {
@@ -1403,7 +1408,7 @@ async function verifyAnswer() {
     const same = res.provider === lastSolveProvider;
     tasks = res.tasks; lastSolveProvider = res.provider;
     ti = Math.min(ti, tasks.length - 1);
-    loadTask(ti); wi = Math.min(oldWi, words.length); mark(); state(); saveLast();
+    loadTask(ti); wi = Math.min(ti === oldTi ? oldWi : 0, words.length); mark(); state(); saveLast();
     try { await idbPut("misc", "lastSolve", { blobs: lastPhotos, topic: lastTopic, lessonId: lastLessonId, at: Date.now(), provider: lastSolveProvider }); } catch (e) {}
     toast(same
       ? (changed ? "Проверка тем же ИИ: ответ уточнён" : "Проверка тем же ИИ: ошибок не видно")
@@ -1790,7 +1795,7 @@ function speakUtterance(text, voice, lang, my, onBoundary) {
   lastVoiceTiming = null;
   return new Promise((res, rej) => {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = (voice && voice.lang) || (lang === "en" ? "en-US" : lang === "ru" ? "ru-RU" : "pl-PL");
+    u.lang = normLang((voice && voice.lang) || (lang === "en" ? "en-US" : lang === "ru" ? "ru-RU" : "pl-PL"));
     u.voice = voice; u.rate = rateP(); u.pitch = 1; u.volume = 1;
     let started = false, done = false, startedAt = 0;
     const finish = (ok, hard) => {
@@ -1844,7 +1849,7 @@ async function speakPiece(p, my, fromHint) {
       let gap = wp + comp;
       if (/[.!?…]$/.test(token)) gap += Math.max(300, wp);
       else if (/[,;:]$/.test(token)) gap += Math.max(150, Math.round(wp / 2));
-      if (gap > 0) await sleep(gap);
+      if (gap > 0) { deliberatePauseUntil = Date.now() + gap; await sleep(gap); }
       if (my !== tok) return "stale";
     }
     return "end";
@@ -1910,6 +1915,7 @@ function switchProvider(e) {
   return next;
 }
 async function loop(my, startHint) {
+  deliberatePauseUntil = 0;
   let fromHint = startHint;
   while (playing && my === tok) {
     if (wi >= words.length) { finish(); return; }
@@ -1933,6 +1939,7 @@ async function loop(my, startHint) {
       wi = Math.max(wi, p.end); pi++; mark();
       const gap = Math.max(0, Number(S.phrasePause) || 0);
       if (gap > 0 && pi < pieces.length && my === tok) {
+        deliberatePauseUntil = Date.now() + gap;
         await sleep(gap);
         if (my !== tok) return;
       }
@@ -1951,7 +1958,8 @@ async function loop(my, startHint) {
 }
 // Номер задания перед чтением: «задание 4», пауза 1 секунда, затем текст.
 function introVoice(n) {
-  const ru = phoneVoiceFor("ru");
+  const ruList = voicesFor("ru");
+  const ru = ruList.find(v => v.localService) || phoneVoiceFor("ru");
   if (ru) return { text: "Задание " + n, lang: "ru", voice: ru };
   const lang = (cur && cur.lang) || "pl";
   const v = phoneVoiceFor(lang);
@@ -1967,10 +1975,12 @@ async function announceTask(n, my) {
     await speakUtterance(a.text, a.voice, a.lang, my);
   } catch (e) { return; }
   if (my !== tok || !playing) return;
+  deliberatePauseUntil = Date.now() + 1000;
   await sleep(1000);
 }
 async function play(from) {
   if (!words.length) { taskIntroPending = false; return; }
+  deliberatePauseUntil = 0;
   const lang0 = (cur && cur.lang) || "pl";
   if (wordPauseOn() && !phoneVoiceFor(lang0) && !warned) {
     warned = true;
@@ -1999,26 +2009,30 @@ async function play(from) {
   loop(my, wi);
 }
 function pause() {
-  playing = false; tok++; clearCont();
+  playing = false; tok++; clearCont(); deliberatePauseUntil = 0;
   abortAudio(); releaseWake();
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = "paused"; } catch (e) {}
   mark(); state(); saveLast();
 }
 function stop() {
-  playing = false; tok++; clearCont();
+  playing = false; tok++; clearCont(); deliberatePauseUntil = 0;
   abortAudio(); releaseWake(); mark();
   try { if (navigator.mediaSession) navigator.mediaSession.playbackState = "none"; } catch (e) {}
 }
 function clearCont() { if (contTimer) { clearTimeout(contTimer); contTimer = null; } }
 function finish() {
   const was = ti;
+  const next = S.cont && ti < tasks.length - 1;
   playing = false; wi = words.length; mark(); state();
   flash("✓ Задание готово"); saveLast(); clearCont();
-  if (S.cont && ti < tasks.length - 1) {
+  if (next) {
     contTimer = setTimeout(() => {
       contTimer = null;
       if (ti === was && !playing) { loadTask(ti + 1); taskIntroPending = true; play(0); }
     }, 1400);
+  } else {
+    releaseWake();
+    try { if (navigator.mediaSession) navigator.mediaSession.playbackState = "none"; } catch (e) {}
   }
 }
 function toggle() {
@@ -2029,7 +2043,7 @@ function toggle() {
 function seekTo(target, msg) {
   if (!words.length) return;
   target = Math.max(0, Math.min(words.length, Math.round(target)));
-  wi = target;
+  wi = target; deliberatePauseUntil = 0;
   if (msg) flash(msg);
   if (playing) {
     tok++; abortAudio(); const my = tok;
@@ -2113,6 +2127,7 @@ function cycleProvider() {
       flash("📱 " + nextV.name + " · пауза " + fmtPause(S.wordPause));
     } else {
       flash("📱 " + pv.name + " · пауза " + fmtPause(S.wordPause) + " (другого голоса телефона нет)");
+      if (provider === "phone") { state(); return; }
     }
     if (provider !== "phone") { provider = "phone"; pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi); }
     if (playing) { tok++; abortAudio(); const my = tok; state(); loop(my, wi); } else { state(); }
@@ -2127,7 +2142,8 @@ function cycleProvider() {
   if (playing) { tok++; abortAudio(); tok++; const my = tok; loop(my, wi); } else { state(); }
 }
 function openReader() {
-  show("rd"); ti = Math.min(ti, tasks.length - 1); loadTask(ti);
+  if (!tasks.length) { show("les"); return; }
+  show("rd"); ti = Math.max(0, Math.min(ti, tasks.length - 1)); loadTask(ti);
 }
 
 // ===== Экран, блокировка, Media Session =====
@@ -2153,14 +2169,14 @@ function mediaSession() {
     set("pause", () => { if (playing) toggle(); });
     set("nexttrack", () => act(2));
     set("previoustrack", () => act(3));
-    set("seekbackward", () => seek(-5));
-    set("seekforward", () => seek(5));
+    set("seekbackward", () => seek(-3));
+    set("seekforward", () => seek(3));
   } catch (e) {}
 }
 document.addEventListener("visibilitychange", async () => {
   if (!document.hidden) {
     if (playing || solving) keepAwake();
-    const stuck = playing && (lastKind === "speak" ? !(("speechSynthesis" in window) && speechSynthesis.speaking) : au.paused);
+    const stuck = playing && Date.now() >= deliberatePauseUntil && (lastKind === "speak" ? !(("speechSynthesis" in window) && speechSynthesis.speaking) : au.paused);
     if (stuck) { tok++; const my = tok; loop(my, wi); }
   } else if (!S.resume && playing) {
     pause(); flash("Пауза: экран заблокирован");
@@ -2178,6 +2194,7 @@ const pad = $("#rd");
 let taps = 0, tt = null, dn = null, ht = null, isHold = false, swiped = false, lastTap = null;
 pad.onpointerdown = e => {
   if (solo || e.target.closest("button,#txt,#help") || $("#help").classList.contains("on")) return;
+  unlock();
   dn = { x: e.clientX, y: e.clientY, t: Date.now() }; isHold = false; swiped = false;
   ht = setTimeout(() => {
     isHold = true; held = true;
@@ -2238,6 +2255,7 @@ function setSolo(on) {
 function soloDown(e) {
   if (!solo) return;
   e.preventDefault(); e.stopPropagation();
+  unlock();
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
   soloDn = { x: e.clientX, y: e.clientY, t: Date.now() };
   soloSwiped = false;
@@ -2341,7 +2359,7 @@ $("#txtBody").onclick = e => {
   const box = $("#txt"); if (box) box.classList.remove("on");
   seekTo(i, "Перешёл к слову");
 };
-$("#rset").onclick = () => { drawSet(); show("set"); };
+$("#rset").onclick = () => { stop(); saveLast(); drawSet(); show("set"); };
 
 // ===== Настройки =====
 const vsel = $("#gv");
@@ -2624,7 +2642,8 @@ async function testPhone() {
   const lang = (cur && cur.lang) || "pl";
   const note = $("#pvoiceNote");
   const v = phoneVoiceFor(lang);
-  if (!v) { note.innerHTML = "❌ Польского голоса нет. Смотри инструкцию выше."; return; }
+  if (!v) { note.innerHTML = "❌ Голоса для этого языка нет. Смотри инструкцию выше."; return; }
+  if (playing || contTimer) stop();
   note.textContent = "Говорю пробную фразу…";
   unlock();
   const t = performance.now();
@@ -2646,6 +2665,7 @@ async function testPhone() {
 }
 async function testGT() {
   const note = $("#gtNote"); note.textContent = "Загружаю…";
+  if (playing || contTimer) stop();
   const lang = (cur && cur.lang) || "pl";
   const txt = lang === "en" ? "Hello! This is the Google voice." : "Cześć! Tak brzmi głos Google.";
   unlock();
@@ -2662,6 +2682,8 @@ async function testGT() {
 async function testGem() {
   const note = $("#gvNote"); note.textContent = "Готовлю голос Gemini…";
   if (!gemKeys().length) { note.textContent = "❌ Нужен ключ Gemini."; return; }
+  if (playing || contTimer) stop();
+  unlock();
   const lang = (cur && cur.lang) || "pl";
   const txt = lang === "en" ? "Hello! This is the Gemini voice." : "Cześć! Tak brzmi wybrany głos Gemini.";
   try {
