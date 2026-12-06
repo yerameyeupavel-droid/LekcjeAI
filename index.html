@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6c5ce7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lekcje">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Lekcje AI</title>
+<style>
+:root{--bg:#f3f4fb;--card:#fff;--tx:#1a1c2c;--mut:#686c84;--ac:#6c5ce7;--ac2:#00b4d8;--bd:#e2e4f0;--cur:#6c5ce7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f1d;--card:#1a1c30;--tx:#eceef9;--mut:#9094ad;--bd:#2a2d47;--cur:#a29bfe}}
+:root[data-theme="dark"]{--bg:#0e0f1d;--card:#1a1c30;--tx:#eceef9;--mut:#9094ad;--bd:#2a2d47;--cur:#a29bfe}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:560px;margin:0 auto}
+.scr{display:none;height:100%;flex-direction:column;gap:12px;padding:16px;box-sizing:border-box;overflow:auto}
+.scr.on{display:flex}
+h1{margin:8px 0 0;font-size:28px}h2{margin:0}
+.mut{color:var(--mut);margin:0}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px 12px;text-align:center;font-size:15px;font-weight:600;cursor:pointer;color:var(--tx)}
+.card span{display:block;font-size:34px;margin-bottom:6px}
+.card.add{border-style:dashed;color:var(--mut)}
+button,select{font:inherit;border:0;cursor:pointer;color:var(--tx)}
+.back{background:none;color:var(--mut);padding:6px 0;font-size:15px;text-align:left}
+.big{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:18px;padding:18px;font-size:18px;font-weight:700}
+.big:disabled{opacity:.4}
+.sec{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.sec.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.sec.red{background:#e5484d;border-color:#e5484d;color:#fff}
+.row{display:flex;gap:10px}
+input[type=text],input[type=password],textarea,select{width:100%;box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:12px;font:inherit}
+#lname{font-size:20px;font-weight:700}
+label{font-size:13px;color:var(--mut);margin-bottom:-6px}
+#thumbs{display:flex;gap:10px;flex-wrap:wrap;flex:1;align-content:flex-start}
+.th{position:relative;width:96px;height:128px;border-radius:12px;overflow:hidden;border:1px solid var(--bd)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:#000a;color:#fff;padding:0}
+.center{align-items:center;justify-content:center;text-align:center}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--bd);border-top-color:var(--ac);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bar{display:flex;align-items:center;gap:8px}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;min-width:38px}
+#nokey{background:var(--card);border:1px dashed var(--ac);border-radius:14px;padding:12px;cursor:pointer}
+.dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
+.dlg.on{display:flex}
+.box{background:var(--card);border-radius:20px;padding:20px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+/* читалка */
+#rd{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;gap:8px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac) 22%,var(--bg)),var(--bg) 70%)}
+#rd.hold{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac2) 35%,var(--bg)),var(--bg) 70%)}
+.bar .t{flex:1;text-align:center;font-weight:600;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prog{height:4px;border-radius:4px;background:var(--bd);overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .2s}
+#big{font-size:clamp(26px,8vw,46px);font-weight:800;text-align:center;min-height:1.3em;padding:10px 0;word-break:break-word}
+#txt{flex:1;overflow:hidden;font-size:18px;line-height:1.6;color:var(--mut);position:relative}
+#txt b{font-weight:400;padding:1px 2px;border-radius:6px}
+#txt b.d{opacity:.45}#txt b.c{background:var(--cur);color:#fff}
+#state{text-align:center;color:var(--mut);font-size:14px;padding-bottom:6px}
+#flash{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:24px;font-weight:700;opacity:0;pointer-events:none}
+#flash.f{animation:fl 1.1s ease-out}
+@keyframes fl{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+#help{position:absolute;inset:0;background:var(--bg);padding:24px;display:none;flex-direction:column;gap:10px;z-index:5}
+#help.on{display:flex}
+#help p{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+</style></head><body>
+<div id="app">
+
+<section id="home" class="scr on">
+ <div class="bar"><h1 style="flex:1">Мои уроки</h1><button class="chip" id="gear">⚙️</button></div>
+ <p class="mut">Выбери урок. Ответы будут на польском (или на английском для английского).</p>
+ <div id="nokey" hidden>🔑 Сначала добавь бесплатный ключ Gemini. Нажми сюда.</div>
+ <div id="grid"></div>
+</section>
+
+<section id="set" class="scr">
+ <button class="back" data-go="home">← Назад</button>
+ <h2>Настройки</h2>
+ <label for="key">Ключ Gemini (хранится только на этом телефоне)</label>
+ <input type="password" id="key" placeholder="AIza..." autocomplete="off">
+ <label>Какой голос использовать</label>
+ <div class="row"><button class="sec" id="mg">✨ Голос Gemini</button><button class="sec" id="mp">📱 Голос телефона</button></div>
+ <label for="gv">Голос Gemini</label>
+ <select id="gv"></select>
+ <button class="sec" id="vtest" style="flex:none">▶ Проверить голос</button>
+ <p class="mut" id="vnote"></p>
+ <label>Сколько слов читать за раз</label>
+ <div class="row" id="grpRow"></div>
+ <label for="tm">Модель, которая решает задания</label>
+ <input type="text" id="tm">
+ <label for="vm">Модель голоса</label>
+ <input type="text" id="vm">
+</section>
+
+<section id="les" class="scr">
+ <div class="bar"><button class="back" data-go="home" style="flex:1">← Все уроки</button><button class="chip" id="trash" aria-label="Удалить урок">🗑️</button></div>
+ <input type="text" id="lname" maxlength="40">
+ <div class="row"><button class="sec" id="lpl">🇵🇱 Po polsku</button><button class="sec" id="len">🇬🇧 In English</button></div>
+ <label for="lins">Инструкция для ИИ (сохраняется сама)</label>
+ <textarea id="lins" rows="8"></textarea>
+ <button id="shoot" class="big">📷 Сфотографировать задание</button>
+</section>
+
+<section id="cam" class="scr">
+ <button class="back" id="camBack">← Назад</button>
+ <h2>Фото задания</h2>
+ <p class="mut">Если задание не влезло в кадр, сделай ещё фото.</p>
+ <div id="thumbs"></div>
+ <div class="row"><button class="sec" id="more">📷 Ещё фото</button><button class="sec" id="gal">🖼️ Из галереи</button></div>
+ <button id="done" class="big" disabled>Готово</button>
+</section>
+
+<section id="think" class="scr center">
+ <div class="spin" id="spin"></div>
+ <h2 id="thmsg">ИИ решает задание…</h2>
+ <p class="mut" id="thsub">Обычно это 10–30 секунд</p>
+ <div class="row" id="therr" hidden><button class="sec" id="retry">Повторить</button><button class="sec" id="thset">⚙️ Настройки</button><button class="sec" id="thback">К фото</button></div>
+</section>
+
+<section id="rd" class="scr">
+ <div class="bar">
+  <button class="chip" id="rback">←</button>
+  <div class="t" id="rtitle"></div>
+  <button class="chip" id="spm">−</button><button class="chip" id="spv">1×</button><button class="chip" id="spp">+</button>
+  <button class="chip" id="hq">?</button>
+ </div>
+ <div id="prog"><i></i></div>
+ <div id="big"></div>
+ <div id="txt"></div>
+ <div id="state"></div>
+ <div id="flash"></div>
+ <div id="help">
+  <h2>Жесты</h2>
+  <p>👆 1 касание: читать / пауза</p>
+  <p>✋ Зажать: читать быстрее</p>
+  <p>👈 Свайп влево: назад на 5 слов</p>
+  <p>👉 Свайп вправо: вперёд на 5 слов</p>
+  <p>👆👆 2 касания: следующее задание</p>
+  <p>👆👆👆 3 касания: предыдущее задание</p>
+  <p>5 касаний: решить всё заново</p>
+  <button class="big" id="hclose">Понятно</button>
+ </div>
+</section>
+</div>
+
+<div class="dlg" id="dlg"><div class="box">
+ <h2 id="dlgT"></h2><p class="mut">Это действие нельзя отменить.</p>
+ <div class="row"><button class="sec" id="dno">Отмена</button><button class="sec red" id="dyes">Удалить</button></div>
+</div></div>
+<input id="f1" type="file" accept="image/*" capture="environment" hidden>
+<input id="f2" type="file" accept="image/*" multiple hidden>
+
+<script>
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const KEY = "lekcje-v2";
+
+// ===== Настройки и уроки =====
+const DEFS = [
+ ["Język polski","📖","pl","Odpowiadaj poprawnie na wszystkie pytania, maksymalnie krótko, tak aby pasowało do rozmiaru zadania i czasu pisania. Odpowiadaj po polsku na poziomie B1, jak uczeń czwartej klasy technikum."],
+ ["Matematyka","📐","pl","Podawaj wyłącznie rozwiązanie: kolejne zapisy równań i obliczeń, krok po kroku, bez żadnych wyjaśnień, opisów i komentarzy. Pokaż tylko te kroki, które są niezbędne, aby zadanie zostało uznane za poprawnie rozwiązane, bez zbędnych przekształceń. Na końcu podaj wynik. Wzory zapisuj prosto, w jednej linii (np. 2x + 3 = 7, 2x = 4, x = 2)."],
+ ["Język angielski","🇬🇧","en","Odpowiadaj po angielsku. Używaj prostego słownictwa i krótkich zdań na poziomie B1, tak jak pisze zwykły uczeń technikum: bez trudnych słów i skomplikowanych konstrukcji. Odpowiedzi krótkie, tyle ile wymaga zadanie. W zadaniach z lukami, wyborem lub tłumaczeniem podawaj same odpowiedzi."],
+ ["Informatyka","💻","pl","Odpowiadaj konkretnie i krótko, jak uczeń technikum informatycznego. Pytania teoretyczne: 1–2 zdania z poprawnymi terminami. Zadania z kodu, SQL lub sieci: podaj tylko gotowy kod lub polecenie i wynik, bez komentarzy i wyjaśnień. Poziom języka B1."],
+ ["Historia","🏛️","pl","Odpowiadaj krótko i rzeczowo: najważniejsze daty, nazwiska, pojęcia i przyczyny. 1–3 zdania na pytanie, proste słownictwo na poziomie B1, bez rozwlekania."],
+ ["Fizyka","⚛️","pl","Podawaj tylko rozwiązanie: dane, wzór, podstawienie liczb, wynik z jednostką, krok po kroku, bez wyjaśnień i opisów. Pokaż tylko niezbędne kroki, bez zbędnych przekształceń. Wzory zapisuj prosto, w jednej linii."]
+];
+const VOICES = ["Kore:Firm","Zephyr:Bright","Puck:Upbeat","Charon:Informative","Leda:Youthful","Aoede:Breezy","Callirrhoe:Easy-going","Achernar:Soft","Sulafat:Warm","Vindemiatrix:Gentle","Gacrux:Mature","Despina:Smooth","Erinome:Clear","Iapetus:Clear","Orus:Firm","Schedar:Even","Achird:Friendly","Algieba:Smooth"];
+const SP = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const S = { key: "", tm: "gemini-3.8-flash", vm: "gemini-3.8-flash-tts", gv: "Kore", mode: "g", grp: 3, speed: 1, lessons: [] };
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load() {
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  if (!S.lessons.length) S.lessons = DEFS.map((d, i) => ({ id: "l" + i, name: d[0], emoji: d[1], lang: d[2], ins: d[3] }));
+}
+let cur = null, photos = [], tasks = [], ti = 0, wi = 0, words = [];
+let playing = false, held = false, tok = 0, wl = null, warned = false;
+
+function show(id) { document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id)); }
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.dataset.go === "home") drawHome(); show(b.dataset.go); });
+
+// ===== Главная и урок =====
+function drawHome() {
+  $("#nokey").hidden = !!S.key;
+  const g = $("#grid"); g.textContent = "";
+  S.lessons.forEach(l => {
+    const c = document.createElement("div"); c.className = "card";
+    const e = document.createElement("span"); e.textContent = l.emoji;
+    c.append(e, l.name); c.onclick = () => openLesson(l); g.append(c);
+  });
+  const a = document.createElement("div"); a.className = "card add";
+  const p = document.createElement("span"); p.textContent = "＋"; a.append(p, "Новый урок");
+  a.onclick = () => { const l = { id: "l" + Date.now(), name: "Новый урок", emoji: "📚", lang: "pl", ins: DEFS[0][3] }; S.lessons.push(l); save(); openLesson(l); $("#lname").select(); };
+  g.append(a);
+}
+function openLesson(l) { cur = l; $("#lname").value = l.name; $("#lins").value = l.ins; drawLang(); show("les"); }
+function drawLang() { $("#lpl").classList.toggle("sel", cur.lang !== "en"); $("#len").classList.toggle("sel", cur.lang === "en"); }
+$("#lname").oninput = e => { cur.name = e.target.value || "Урок"; save(); };
+$("#lins").oninput = e => { cur.ins = e.target.value; save(); };
+$("#lpl").onclick = () => { cur.lang = "pl"; save(); drawLang(); };
+$("#len").onclick = () => { cur.lang = "en"; save(); drawLang(); };
+$("#trash").onclick = () => { $("#dlgT").textContent = "Удалить урок «" + cur.name + "»?"; $("#dlg").classList.add("on"); };
+$("#dno").onclick = () => $("#dlg").classList.remove("on");
+$("#dyes").onclick = () => { S.lessons = S.lessons.filter(l => l !== cur); save(); $("#dlg").classList.remove("on"); drawHome(); show("home"); };
+
+// ===== Настройки =====
+const vsel = $("#gv");
+VOICES.forEach(v => { const [n, d] = v.split(":"); const o = document.createElement("option"); o.value = n; o.textContent = n + " — " + d; vsel.append(o); });
+function drawSet() {
+  $("#key").value = S.key; $("#tm").value = S.tm; $("#vm").value = S.vm; vsel.value = S.gv;
+  $("#mg").classList.toggle("sel", S.mode === "g"); $("#mp").classList.toggle("sel", S.mode === "p");
+  const r = $("#grpRow"); r.textContent = "";
+  [1, 2, 3, 4].forEach(n => { const b = document.createElement("button"); b.className = "sec" + (n === S.grp ? " sel" : ""); b.textContent = n; b.onclick = () => { S.grp = n; save(); drawSet(); }; r.append(b); });
+}
+$("#key").oninput = e => { S.key = e.target.value.trim(); save(); };
+$("#tm").oninput = e => { S.tm = e.target.value.trim(); save(); };
+$("#vm").oninput = e => { S.vm = e.target.value.trim(); save(); };
+vsel.onchange = () => { S.gv = vsel.value; save(); testVoice(); };
+$("#mg").onclick = () => { S.mode = "g"; save(); drawSet(); };
+$("#mp").onclick = () => { S.mode = "p"; save(); drawSet(); };
+$("#gear").onclick = () => { drawSet(); show("set"); };
+$("#nokey").onclick = () => { drawSet(); show("set"); };
+$("#vtest").onclick = testVoice;
+async function testVoice() {
+  unlock(); stopAudio(); const t = "Cześć! Tak brzmi wybrany głos. Dwa plus dwa równa się cztery.";
+  $("#vnote").textContent = "Загружаю голос…";
+  try { if (useG()) await playUrl(await getAudio(t)); else await speakPhone(t, "pl"); $("#vnote").textContent = ""; }
+  catch (e) { $("#vnote").textContent = "Не получилось: " + (e.message || "ошибка").slice(0, 140); }
+}
+
+// ===== Фото =====
+function drawThumbs() {
+  const t = $("#thumbs"); t.textContent = "";
+  photos.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "th";
+    const im = document.createElement("img"); im.src = URL.createObjectURL(p);
+    const x = document.createElement("button"); x.textContent = "✕";
+    x.onclick = () => { photos.splice(i, 1); drawThumbs(); };
+    d.append(im, x); t.append(d);
+  });
+  $("#more").textContent = photos.length ? "📷 Ещё фото" : "📷 Сделать фото";
+  $("#done").disabled = !photos.length;
+}
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+}
+async function onFiles(e) { for (const f of e.target.files) { try { photos.push(await shrink(f)); } catch (x) {} } e.target.value = ""; drawThumbs(); }
+$("#f1").onchange = onFiles; $("#f2").onchange = onFiles;
+$("#shoot").onclick = () => { photos = []; drawThumbs(); show("cam"); $("#f1").click(); };
+$("#more").onclick = () => $("#f1").click();
+$("#gal").onclick = () => $("#f2").click();
+$("#camBack").onclick = () => show("les");
+$("#done").onclick = () => generate();
+const b64 = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(blob); });
+
+// ===== Gemini: задания =====
+async function gem(model, body) {
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.key }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((j.error && j.error.message) || "HTTP " + r.status); e.status = r.status; throw e; }
+  return j;
+}
+function parseTasks(txt) {
+  const o = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+  const a = (o.tasks || []).filter(t => t && typeof t.answer === "string" && t.answer.trim());
+  if (!a.length) throw new Error("empty");
+  return a.map((t, i) => ({ title: t.title || "Zadanie " + (i + 1), answer: t.answer.trim() }));
+}
+async function generate() {
+  show("think"); $("#therr").hidden = true; $("#spin").hidden = false;
+  $("#thmsg").textContent = "ИИ решает задание…"; $("#thsub").textContent = "Обычно это 10–30 секунд";
+  try {
+    if (!S.key) throw new Error("nokey");
+    const prompt = "Jesteś asystentem ucznia polskiego technikum. Przedmiot: " + cur.name + ". Na zdjęciach jest zadanie (kilka zdjęć to kolejne części tego samego arkusza).\n" +
+      "Instrukcja ucznia: " + cur.ins + "\nJęzyk odpowiedzi: " + (cur.lang === "en" ? "angielski" : "polski") + ".\n" +
+      "Zasady: rozwiąż wszystkie zadania po kolei; odpowiedź ma być zwykłym tekstem do przepisania ręcznie i przeczytania na głos (bez markdown, gwiazdek, tabel, wypunktowań i emoji).\n" +
+      'Zwróć WYŁĄCZNIE JSON bez dodatkowego tekstu: {"tasks":[{"title":"Zadanie 1","answer":"..."}]}';
+    const parts = [{ text: prompt }];
+    for (const p of photos) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(p) } });
+    const j = await gem(S.tm, { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json" } });
+    tasks = parseTasks(j.candidates[0].content.parts.filter(p => !p.thought && p.text).map(p => p.text).join(""));
+    openReader();
+  } catch (e) {
+    $("#spin").hidden = true; $("#therr").hidden = false; $("#thmsg").textContent = "Не получилось";
+    $("#thsub").textContent = e.message === "nokey" ? "Добавь ключ Gemini в настройках (кнопка ⚙️ ниже)."
+      : e.status === 429 ? "Слишком много запросов. Подожди минуту и нажми «Повторить»."
+      : e.status ? "Ошибка Gemini: " + e.message.slice(0, 140) : "Попробуй ещё раз или сделай фото чётче.";
+  }
+}
+$("#retry").onclick = generate; $("#thback").onclick = () => show("cam"); $("#thset").onclick = () => { drawSet(); show("set"); };
+
+// ===== Звук: голос Gemini и голос телефона =====
+const au = new Audio(); let unlocked = false;
+function unlock() { if (unlocked) return; unlocked = true; au.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; au.play().catch(() => {}); }
+const useG = () => S.mode === "g" && !!S.key;
+const eff = () => S.speed * (held ? 2.5 : 1);
+const rateG = () => Math.min(3, eff());
+function stopAudio() { try { au.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+function playUrl(url) { return new Promise((res, rej) => { au.onended = res; au.onerror = () => rej(new Error("audio")); au.src = url; au.defaultPlaybackRate = au.playbackRate = rateG(); au.play().catch(rej); }); }
+
+const cache = new Map(); let queue = Promise.resolve();
+async function ttsFetch(text) {
+  const body = { contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { voice: S.gv } } } };
+  let j; try { j = await gem(S.vm, body); } catch (e) { if (e.status !== 429) throw e; await sleep(4000); j = await gem(S.vm, body); }
+  const d = j.candidates[0].content.parts.find(p => p.inlineData).inlineData.data;
+  const bin = atob(d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([u], { type: "audio/wav" }));
+}
+function getAudio(text) {
+  const k = S.gv + "|" + S.vm + "|" + text;
+  if (!cache.has(k)) { const p = queue.then(() => ttsFetch(text)); queue = p.catch(() => {}); cache.set(k, p); p.catch(() => cache.delete(k)); }
+  return cache.get(k);
+}
+const vScore = v => (/natural|neural|enhanced|premium|online|google/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+function speakPhone(text, lang) {
+  return new Promise(res => {
+    if (!("speechSynthesis" in window)) return setTimeout(res, 500);
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang === "en" ? "en-US" : "pl-PL";
+    const v = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(u.lang.slice(0, 2))).sort((a, b) => vScore(b) - vScore(a))[0];
+    if (v) u.voice = v; u.rate = Math.min(1.8, 0.9 * Math.sqrt(eff()));
+    let d = false; const f = () => { if (!d) { d = true; res(); } };
+    u.onend = f; u.onerror = f; speechSynthesis.speak(u); setTimeout(f, 3000 + text.length * 150);
+  });
+}
+
+// ===== Читалка =====
+function openReader() { show("rd"); loadTask(0); if (!localStorage.getItem(KEY + "h")) { $("#help").classList.add("on"); try { localStorage.setItem(KEY + "h", 1); } catch (e) {} } }
+function chunk(i) { return words.slice(i, i + S.grp).join(" "); }
+function loadTask(i) {
+  stop(); ti = i; wi = 0; words = tasks[i].answer.split(/\s+/).filter(Boolean);
+  const t = $("#txt"); t.textContent = "";
+  words.forEach(w => { const b = document.createElement("b"); b.textContent = w; t.append(b, " "); });
+  $("#rtitle").textContent = (i + 1) + "/" + tasks.length + " · " + tasks[i].title;
+  mark();
+}
+function mark() {
+  const s = $("#txt").querySelectorAll("b");
+  s.forEach((b, i) => b.className = i < wi ? "d" : i < wi + S.grp ? "c" : "");
+  $("#big").textContent = wi < words.length ? chunk(wi) : "✓";
+  $("#prog i").style.width = (words.length ? wi / words.length * 100 : 0) + "%";
+  if (s[wi]) s[wi].scrollIntoView({ block: "center", behavior: "smooth" });
+  state();
+}
+function state() { $("#state").textContent = playing ? "читаю…" : wi >= words.length ? "задание прочитано, нажми для следующего" : "нажми, чтобы читать"; $("#spv").textContent = S.speed + "×"; }
+function flash(t) { const f = $("#flash"); f.textContent = t; f.classList.remove("f"); void f.offsetWidth; f.classList.add("f"); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
+function stop() { playing = false; tok++; stopAudio(); if (words.length) state(); }
+async function play() { unlock(); playing = true; try { wl = await navigator.wakeLock.request("screen"); } catch (e) {} loop(); }
+async function loop() {
+  if (!playing) return;
+  if (wi >= words.length) { playing = false; mark(); flash("✓ Задание готово"); return; }
+  const my = ++tok, n = Math.min(S.grp, words.length - wi), w = chunk(wi); mark();
+  try {
+    if (!useG()) throw new Error("phone");
+    for (let k = 1; k <= 2; k++) if (wi + n * k < words.length) getAudio(chunk(wi + n * k));
+    const url = await getAudio(w);
+    if (my !== tok || !playing) return;
+    await playUrl(url);
+  } catch (e) {
+    if (my !== tok || !playing) return;
+    if (e.message !== "phone" && !warned) { warned = true; flash("Голос Gemini недоступен, читаю голосом телефона"); }
+    await speakPhone(w, cur.lang);
+  }
+  if (my !== tok || !playing) return;
+  wi += n;
+  await sleep((380 * n * 0.9 + (/[.,;:?!]$/.test(w) ? 300 : 0)) / eff());
+  if (my !== tok || !playing) return;
+  loop();
+}
+function toggle() {
+  if (playing) { stop(); flash("⏸ Пауза"); return; }
+  if (wi >= words.length) { if (ti < tasks.length - 1) loadTask(ti + 1); else { flash("Это последнее задание"); return; } }
+  flash("▶ Читаю"); play();
+}
+function seek(n) {
+  wi = Math.max(0, Math.min(words.length, wi + n)); flash(n < 0 ? "⏪ Назад" : "⏩ Вперёд");
+  if (playing) { tok++; stopAudio(); setTimeout(loop, 80); } else mark();
+}
+function act(n) {
+  if (n === 1) toggle();
+  else if (n === 2) { if (ti < tasks.length - 1) { loadTask(ti + 1); flash("⏭ Следующее задание"); } else flash("Это последнее задание"); }
+  else if (n === 3) { if (ti > 0) { loadTask(ti - 1); flash("⏮ Предыдущее задание"); } else flash("Это первое задание"); }
+  else if (n >= 5) { stop(); flash("🔄 Решаю заново…"); setTimeout(generate, 500); }
+}
+
+// Жесты на всём экране читалки
+const pad = $("#rd"); let taps = 0, tt = null, dn = null, ht = null, isHold = false, swiped = false;
+pad.onpointerdown = e => {
+  if (e.target.closest("button") || $("#help").classList.contains("on")) return;
+  dn = { x: e.clientX, y: e.clientY }; isHold = false; swiped = false;
+  ht = setTimeout(() => { isHold = true; held = true; au.playbackRate = rateG(); pad.classList.add("hold"); }, 420);
+};
+pad.onpointermove = e => {
+  if (!dn || swiped || isHold) return;
+  const dx = e.clientX - dn.x, dy = e.clientY - dn.y;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; clearTimeout(ht); seek(dx < 0 ? -5 : 5); }
+};
+function up(e) {
+  if (!dn) return; clearTimeout(ht);
+  const moved = Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 20;
+  if (isHold) { held = false; au.playbackRate = rateG(); pad.classList.remove("hold"); }
+  else if (!swiped && !moved) { taps++; clearTimeout(tt); tt = setTimeout(() => { act(taps); taps = 0; }, 320); }
+  dn = null;
+}
+pad.onpointerup = up; pad.onpointercancel = up;
+$("#rback").onclick = () => { stop(); show("les"); };
+$("#spm").onclick = () => { S.speed = SP[Math.max(0, SP.indexOf(S.speed) - 1)]; save(); state(); au.playbackRate = rateG(); };
+$("#spp").onclick = () => { S.speed = SP[Math.min(SP.length - 1, SP.indexOf(S.speed) + 1)]; save(); state(); au.playbackRate = rateG(); };
+$("#hq").onclick = () => $("#help").classList.add("on");
+$("#hclose").onclick = () => $("#help").classList.remove("on");
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+
+load(); drawHome(); drawThumbs();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body></html>
