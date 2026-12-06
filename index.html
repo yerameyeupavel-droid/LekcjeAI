@@ -265,6 +265,18 @@ async function gem(model, body) {
   if (!r.ok) { const e = new Error((j.error && j.error.message) || "HTTP " + r.status); e.status = r.status; throw e; }
   return j;
 }
+// Если модель перегружена (503/429), пробуем ещё раз, потом запасную модель
+async function gemRetry(models, body) {
+  let err;
+  for (const m of models) for (let i = 0; i < 3; i++) {
+    try { return await gem(m, body); }
+    catch (e) {
+      err = e; if (e.status !== 503 && e.status !== 429) break;
+      $("#thsub").textContent = "Gemini перегружен, пробую ещё раз…"; await sleep(2500 * (i + 1));
+    }
+  }
+  throw err;
+}
 function parseTasks(txt) {
   const o = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
   const a = (o.tasks || []).filter(t => t && typeof t.answer === "string" && t.answer.trim());
@@ -282,7 +294,7 @@ async function generate() {
       'Zwróć WYŁĄCZNIE JSON bez dodatkowego tekstu: {"tasks":[{"title":"Zadanie 1","answer":"..."}]}';
     const parts = [{ text: prompt }];
     for (const p of photos) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(p) } });
-    const j = await gem(S.tm, { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json" } });
+    const j = await gemRetry([S.tm, "gemini-3.6-flash"], { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json" } });
     tasks = parseTasks(j.candidates[0].content.parts.filter(p => !p.thought && p.text).map(p => p.text).join(""));
     openReader();
   } catch (e) {
