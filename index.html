@@ -60,6 +60,9 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
 #txt b{font-weight:400;padding:1px 2px;border-radius:6px}
 #txt b.d{opacity:.45}#txt b.c{background:var(--cur);color:#fff}
 #state{text-align:center;color:var(--mut);font-size:14px;padding-bottom:6px;min-height:20px}
+#verifyBtn{flex:none;align-self:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--mut)}
+#verifyBtn:disabled{opacity:.5}
+#thshare,#camShare{width:100%;flex:none}
 #flash{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:24px;font-weight:700;opacity:0;pointer-events:none}
 #flash.f{animation:fl 1.1s ease-out}
 @keyframes fl{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
@@ -102,7 +105,7 @@ details li{margin:3px 0}
 <section id="home" class="scr on">
  <div class="bar"><h1 style="flex:1">Мои уроки</h1><button class="chip" id="gear">⚙️</button></div>
  <p class="mut">Выбери урок. Ответы будут на польском (или на английском для английского).</p>
- <div id="nokey" hidden>🔑 Сначала добавь бесплатный ключ Gemini. Нажми сюда.</div>
+ <div id="nokey" hidden>🔑 Добавь бесплатный ключ Gemini или резервный OpenRouter. Нажми сюда.</div>
  <div id="resumeBox"></div>
  <div id="grid"></div>
 </section>
@@ -113,7 +116,9 @@ details li{margin:3px 0}
 
  <label for="key">Ключ Gemini (хранится только на этом телефоне)</label>
  <input type="password" id="key" placeholder="AIza..." autocomplete="off" spellcheck="false">
- <p class="mini">Ключ нужен для решения заданий и для голоса Gemini. Голос телефона и голос Google работают без ключа.</p>
+ <label for="key2">Запасной ключ Gemini (необязательно)</label>
+ <input type="password" id="key2" placeholder="AIza..." autocomplete="off" spellcheck="false">
+ <p class="mini">Если основной ключ упрётся в лимит, приложение автоматически попробует запасной. Голос телефона и Google работают без ключа.</p>
 
  <label>Чем читать ответ</label>
  <div class="seg" id="engRow">
@@ -174,6 +179,31 @@ details li{margin:3px 0}
  <label for="tm">Модель, которая решает задания</label>
  <input type="text" id="tm" placeholder="gemini-3.8-flash" spellcheck="false">
  <p class="mini">Можно несколько через запятую: если первая перегружена, попробует следующую.</p>
+ <button class="sec" id="gmLoad">🔄 Найти запасные модели Gemini</button>
+ <p class="mini" id="gmNote"></p>
+ <p class="mini" id="aiNote"></p>
+
+ <div class="box2" id="orBox">
+  <label for="orkey">🛡 Резервный ИИ OpenRouter — бесплатно</label>
+  <input type="password" id="orkey" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
+  <div class="row">
+   <button class="sec" id="orTest">▶ Проверить ключ</button>
+   <button class="sec" id="orLoad">🔄 Бесплатные модели</button>
+  </div>
+  <label for="orm">Модель для фото</label>
+  <select id="orm"></select>
+  <p class="mini" id="orNote">Если Gemini исчерпает лимит или не ответит, фото автоматически уйдёт сюда. Ключ бесплатный и хранится только на телефоне.</p>
+  <details>
+   <summary>Как получить бесплатный ключ OpenRouter</summary>
+   <ol>
+    <li>Открой <a href="https://openrouter.ai/" target="_blank" rel="noopener">openrouter.ai</a> и войди через Google.</li>
+    <li>Слева открой <b>Keys</b> → <b>Create Key</b>.</li>
+    <li>Скопируй ключ <b>sk-or-v1-...</b> и вставь сюда.</li>
+    <li>Нажми «Проверить ключ», потом «Бесплатные модели» и выбери модель.</li>
+   </ol>
+   <p>У бесплатных моделей есть дневной лимит (обычно около 50 запросов). Если модель просит разрешение на обучение, включи его в настройках OpenRouter (Privacy). Это резерв: Gemini обычно точнее, но OpenRouter выручает, когда лимит Gemini закончился.</p>
+  </details>
+ </div>
 
  <label>Надёжность</label>
  <div class="tgl">
@@ -213,13 +243,15 @@ details li{margin:3px 0}
  <div id="thumbs"></div>
  <div class="row"><button class="sec" id="more">📷 Ещё фото</button><button class="sec" id="gal">🖼️ Из галереи</button></div>
  <button id="done" class="big" disabled>Готово</button>
+ <button class="sec" id="camShare" hidden>📤 Если не работает — открыть в другом ИИ</button>
 </section>
 
 <section id="think" class="scr center">
  <div class="spin" id="spin"></div>
  <h2 id="thmsg">ИИ решает задание…</h2>
  <p class="mut" id="thsub">Обычно это 10–30 секунд</p>
- <div class="row" id="therr" hidden><button class="sec" id="retry">Повторить</button><button class="sec" id="thset">⚙️ Настройки</button><button class="sec" id="thback">К фото</button></div>
+ <div class="row" id="therr" hidden><button class="sec" id="retry">Повторить</button><button class="sec" id="thset">⚙️ Настройки</button><button class="sec" id="thback">Назад</button></div>
+ <button class="sec" id="thshare" hidden>📤 Открыть в другом ИИ</button>
  <button class="back" id="thcancel">Отмена</button>
 </section>
 
@@ -235,6 +267,7 @@ details li{margin:3px 0}
  <div id="big"></div>
  <div id="txt"></div>
  <div id="state"></div>
+ <button class="sec" id="verifyBtn" hidden>✓ Проверить ответ</button>
  <div id="flash"></div>
  <div id="help">
   <h2>Жесты</h2>
@@ -264,7 +297,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = "lekcje-v3";
 const OLDKEY = "lekcje-v2";
-const VER = "4.2";
+const VER = "4.3";
 
 // ===== Настройки и уроки =====
 const DEFS = [
@@ -278,7 +311,9 @@ const DEFS = [
 const VOICES = ["Kore","Zephyr","Puck","Charon","Leda","Aoede","Callirrhoe","Achernar","Sulafat","Vindemiatrix","Gacrux","Despina","Erinome","Iapetus","Orus","Schedar","Achird","Algieba","Fenrir","Autonoe","Enceladus","Umbriel","Algenib","Rasalgethi","Laomedeia","Alnilam","Pulcherrima","Zubenelgenubi","Sadachbia","Sadaltager"];
 const SP = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const S = {
-  key: "", tm: "gemini-3.8-flash", vm: "gemini-3.8-flash-tts", gv: "Kore",
+  key: "", key2: "", tm: "gemini-3.8-flash", vm: "gemini-3.8-flash-tts", gv: "Kore",
+  orKey: "", orModel: "nvidia/nemotron-3.5-super-vl:free", orList: [], orListAt: 0,
+  gmList: [], gmListAt: 0,
   eng: "auto", grp: 3, speed: 1, lessons: [], pvoice: "",
   norm: true, resume: true, autofb: true, cont: false,
   stats: { date: "", tts: 0, solve: 0 }, last: null
@@ -294,6 +329,10 @@ function load() {
     if (o.grp < 2) o.grp = 3;
     Object.assign(S, o);
   }
+  S.gmList = (Array.isArray(S.gmList) ? S.gmList : []).map(x => typeof x === "string" ? x : (x && x.id) || "").filter(Boolean).slice(0, 20);
+  S.orList = (Array.isArray(S.orList) ? S.orList : []).map(x => typeof x === "string" ? { id: x, name: x } : x).filter(x => x && x.id).slice(0, 40);
+  if (!Number.isFinite(S.gmListAt)) S.gmListAt = 0;
+  if (!Number.isFinite(S.orListAt)) S.orListAt = 0;
   S.lessons = (Array.isArray(S.lessons) ? S.lessons : []).filter(l => l && typeof l === "object");
   S.lessons.forEach((l, i) => {
     if (l.lang === "p") l.lang = "pl";
@@ -314,6 +353,8 @@ const down = {};
 const urlCache = new Map();
 let pendingPhotos = null;
 let dlgYes = null;
+let lastPhotos = [], lastTopic = "", lastLessonId = "", lastSolveProvider = "", verifying = false;
+const aiDown = {};
 
 function show(id) { document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id)); }
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.dataset.go === "home") drawHome(); show(b.dataset.go); });
@@ -442,7 +483,7 @@ function urlFor(key, blob) {
 
 // ===== Главная и урок =====
 function drawHome() {
-  $("#nokey").hidden = !!S.key;
+  $("#nokey").hidden = !!(gemKeys().length || orReady());
   const g = $("#grid"); g.textContent = "";
   S.lessons.forEach(l => {
     const c = document.createElement("div"); c.className = "card";
@@ -490,9 +531,16 @@ function fmtAgo(t) {
   if (m < 60) return m + " мин назад";
   return Math.round(m / 60) + " ч назад";
 }
-function resumeLast() {
+async function resumeLast() {
   const L = S.last; if (!L) return;
   cur = S.lessons.find(l => l.id === L.lessonId) || { id: L.lessonId || "tmp", name: L.name || "Урок", emoji: "📚", lang: L.lang || "pl", ins: "" };
+  if (!lastPhotos.length) {
+    const ls = await idbGet("misc", "lastSolve");
+    if (ls && ls.blobs && ls.blobs.length && Date.now() - (ls.at || 0) < 24 * 3600e3) {
+      lastPhotos = ls.blobs.slice(); lastTopic = ls.topic || ""; lastLessonId = ls.lessonId || ""; lastSolveProvider = ls.provider || "";
+    }
+  }
+  if (lastLessonId && cur.id && lastLessonId !== cur.id) { lastPhotos = []; lastTopic = ""; lastLessonId = ""; lastSolveProvider = ""; }
   tasks = L.tasks.slice(); ti = Math.max(0, Math.min(L.ti || 0, tasks.length - 1));
   show("rd"); loadTask(ti);
   wi = Math.max(0, Math.min(L.wi || 0, words.length)); mark();
@@ -507,7 +555,7 @@ $("#len").onclick = () => { cur.lang = "en"; save(); drawLang(); drawSet(); };
 $("#trash").onclick = () => dialog("Удалить урок «" + cur.name + "»?", "Это действие нельзя отменить.", "Удалить", () => {
   S.lessons = S.lessons.filter(l => l !== cur); save(); drawHome(); show("home");
 });
-$("#thcancel").onclick = () => { if (genAbort) { try { genAbort.abort(); } catch (e) {} } show("cam"); };
+$("#thcancel").onclick = () => { if (genAbort) { try { genAbort.abort(); } catch (e) {} } backFromThink(); };
 
 // ===== Голоса =====
 let allVoices = [];
@@ -566,7 +614,7 @@ function drawPhoneVoices() {
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
 // ===== Провайдеры озвучки =====
-const hasKey = () => !!S.key;
+const hasKey = () => gemKeys().length > 0;
 const online = () => navigator.onLine !== false;
 const PLABEL = { phone: "голос телефона", gtrans: "голос Google", gemini: "голос Gemini" };
 const PICON = { phone: "📱", gtrans: "🌐", gemini: "✨" };
@@ -703,6 +751,7 @@ class ApiError extends Error {
 }
 async function gem(model, body, opt) {
   opt = opt || {};
+  const key = opt.key || gemKeys()[0] || S.key;
   const ac = new AbortController();
   const ext = opt.signal;
   const onAbort = () => { try { ac.abort(); } catch (e) {} };
@@ -710,14 +759,20 @@ async function gem(model, body, opt) {
   const timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, opt.timeout || 60000);
   try {
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.key },
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify(body), signal: ac.signal
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       const msg = (j.error && j.error.message) || ("HTTP " + r.status);
       const code = r.status === 429 ? "quota" : (r.status === 403 || r.status === 401) ? "auth" : "";
-      throw new ApiError(msg, r.status, code);
+      const err = new ApiError(msg, r.status, code);
+      try {
+        const det = (j.error && j.error.details) || [];
+        const ri = det.find(d => d && /RetryInfo/i.test(String(d["@type"] || "")));
+        if (ri && ri.retryDelay) err.retryAfter = parseFloat(ri.retryDelay) * 1000 || 0;
+      } catch (x) {}
+      throw err;
     }
     return j;
   } catch (e) {
@@ -749,10 +804,31 @@ function bump(kind) {
 // ===== Обрезка фото =====
 async function shrink(file) {
   const bmp = await createImageBitmap(file);
-  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  let q = 999, mean = 128;
+  try {
+    const w = Math.min(200, bmp.width), h = Math.max(1, Math.round(bmp.height * (w / bmp.width)));
+    const s = document.createElement("canvas"); s.width = w; s.height = h;
+    const g = s.getContext("2d", { willReadFrequently: true });
+    g.drawImage(bmp, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, gray = new Float32Array(w * h);
+    let sum = 0;
+    for (let i = 0; i < w * h; i++) {
+      const j = i * 4, v = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+      gray[i] = v; sum += v;
+    }
+    mean = sum / (w * h);
+    let ls = 0, lq = 0, n = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x, v = 4 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - w] - gray[i + w];
+      ls += v; lq += v * v; n++;
+    }
+    q = n ? (lq / n - (ls / n) * (ls / n)) : 999;
+  } catch (e) {}
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
+  return { blob, q, mean };
 }
 function b64(blob) { return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(blob); }); }
 function drawThumbs() {
@@ -766,6 +842,7 @@ function drawThumbs() {
   });
   $("#more").textContent = photos.length ? "📷 Ещё фото" : "📷 Сделать фото";
   $("#done").disabled = !photos.length;
+  $("#camShare").hidden = !(photos.length || lastPhotos.length);
 }
 async function savePhotos() {
   const take = photos.length ? { blobs: photos.slice(), lessonId: cur ? cur.id : "", topic: photoTopic } : null;
@@ -775,8 +852,18 @@ async function savePhotos() {
   if ($("#home").classList.contains("on")) drawResume();
 }
 async function onFiles(e) {
-  for (const f of e.target.files) { try { photos.push(await shrink(f)); } catch (x) {} }
+  let warn = 0;
+  for (const f of e.target.files) {
+    try {
+      const r = await shrink(f);
+      photos.push(r.blob);
+      if (r.q < 18) warn = Math.max(warn, 1);
+      if (r.mean < 35 || r.mean > 238) warn = Math.max(warn, 2);
+    } catch (x) {}
+  }
   e.target.value = ""; drawThumbs(); savePhotos();
+  if (warn === 2) toast("Фото очень тёмное или засвеченное. Лучше пересними при хорошем свете.", 4500);
+  else if (warn === 1) toast("Фото может быть размытым. Если ответ будет странным — пересними.", 4500);
 }
 $("#f1").onchange = onFiles; $("#f2").onchange = onFiles;
 $("#shoot").onclick = () => {
@@ -793,8 +880,255 @@ $("#ctopic").onblur = () => { if (photos.length) savePhotos(); };
 // ===== Решение заданий =====
 function modelList() {
   const list = String(S.tm || "").split(/[,;\s]+/).map(s => s.replace(/^models\//, "").trim()).filter(Boolean);
+  for (const m of (Array.isArray(S.gmList) ? S.gmList : [])) if (m && !list.includes(m)) list.push(m);
   for (const d of ["gemini-3.8-flash", "gemini-3.6-flash"]) if (!list.includes(d)) list.push(d);
-  return [...new Set(list)].slice(0, 4);
+  return [...new Set(list)].slice(0, 5);
+}
+function gemModelRank(name) {
+  const n = String(name || "").toLowerCase();
+  const ver = parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
+  const kind = /flash/.test(n) ? 0 : /pro/.test(n) ? 1 : 2;
+  const latest = /latest/.test(n) ? 1 : 0;
+  return kind * 100000 + (100 - ver) * 10 - latest;
+}
+let gmLoading = false;
+async function loadGemModels(silent) {
+  const key = gemKeys()[0];
+  const note = $("#gmNote");
+  if (!key) { if (!silent && note) note.textContent = "❌ Сначала добавь ключ Gemini."; return; }
+  if (gmLoading) return;
+  gmLoading = true;
+  if (!silent && note) note.textContent = "Спрашиваю у Gemini список доступных моделей…";
+  const ac = new AbortController(); const timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, 25000);
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {
+      headers: { "x-goog-api-key": key }, signal: ac.signal
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new ApiError((j.error && j.error.message) || ("HTTP " + r.status), r.status);
+    const all = Array.isArray(j.models) ? j.models : [];
+    const names = [];
+    for (const m of all) {
+      const id = String(m.name || "").replace(/^models\//, "");
+      const methods = m.supportedGenerationMethods || [];
+      if (!/^gemini-/i.test(id)) continue;
+      if (!methods.includes("generateContent")) continue;
+      if (/embedding|aqa|tts|image|audio|veo|imagen|live|native|computer-use|robotics|deep-research/i.test(id)) continue;
+      if (!names.includes(id)) names.push(id);
+    }
+    names.sort((a, b) => gemModelRank(a) - gemModelRank(b));
+    if (!names.length) throw new ApiError("Gemini не вернул подходящих моделей", 0, "empty");
+    S.gmList = names.slice(0, 12); S.gmListAt = Date.now(); save();
+    if (note) note.textContent = "✅ Нашёл моделей: " + names.length + ". Лучшие: " + names.slice(0, 3).join(", ") + ". Они уже в запасе — при сбое приложение попробует их.";
+  } catch (e) {
+    S.gmListAt = Date.now(); save();
+    if (note) note.textContent = "❌ " + (e.name === "AbortError" ? "Gemini не ответил вовремя." : reason(e)) + " Ключ и интернет можно проверить в диагностике.";
+  } finally {
+    clearTimeout(timer); gmLoading = false;
+  }
+}
+function maybeLoadGemModels() {
+  if (gemKeys().length && (!Array.isArray(S.gmList) || !S.gmList.length || Date.now() - (S.gmListAt || 0) > 86400e3)) loadGemModels(true);
+}
+function gemKeys() {
+  const out = [];
+  for (const raw of [S.key, S.key2]) {
+    for (const k of String(raw || "").split(/[\s,;]+/)) {
+      if (k && !out.includes(k)) out.push(k);
+    }
+  }
+  return out;
+}
+function orReady() { return !!String(S.orKey || "").trim(); }
+function orModelList() {
+  const fallback = ["nvidia/nemotron-3.5-super-vl:free", "google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"];
+  const fetched = (Array.isArray(S.orList) ? S.orList : []).map(x => typeof x === "string" ? x : (x && x.id)).filter(Boolean);
+  const list = [String(S.orModel || "").trim(), ...fetched.slice(0, 6), ...fallback].filter(Boolean);
+  return [...new Set(list)].slice(0, 5);
+}
+function attemptTag(k) { return hash(String(k || "")).slice(0, 8); }
+function pacificOffsetMs(d) {
+  try {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", timeZoneName: "shortOffset" })
+      .formatToParts(d).find(x => x.type === "timeZoneName");
+    const m = String((p && p.value) || "").match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+    if (m) return (m[1] === "-" ? -1 : 1) * ((+m[2]) * 60 + (+(m[3] || 0))) * 60e3;
+  } catch (e) {}
+  return -8 * 3600e3;
+}
+function untilPacificMidnight() {
+  const now = new Date();
+  const off = pacificOffsetMs(now);
+  const shifted = new Date(now.getTime() + off);
+  const next = Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate() + 1);
+  return Math.max(60e3, (next - off) - now.getTime());
+}
+function isAiDown(id) { return (aiDown[id] || 0) > Date.now(); }
+function markAiDown(a, e) {
+  const st = (e && e.status) || 0;
+  const code = e && e.code;
+  if (st === 429) {
+    let ms = 5 * 60e3;
+    if (e && e.retryAfter) ms = Math.max(30e3, e.retryAfter);
+    const msg = String((e && e.message) || "").toLowerCase();
+    if (a.kind === "gemini" && /per day|daily|rpd|day limit|quota.*day/.test(msg)) ms = untilPacificMidnight();
+    if (a.kind === "gemini") aiDown[a.id] = Date.now() + ms;
+    else aiDown["okey:" + attemptTag(a.key)] = Date.now() + Math.max(ms, 5 * 60e3);
+  } else if (st === 401 || st === 403) {
+    aiDown[a.kind === "gemini" ? "gkey:" + attemptTag(a.key) : "okey:" + attemptTag(a.key)] = Date.now() + 60 * 60e3;
+  } else if (st === 404 || st === 400) {
+    aiDown[a.id] = Date.now() + 10 * 60e3;
+  } else if (st === 503) {
+    aiDown[a.id] = Date.now() + 2 * 60e3;
+  } else if (code === "timeout" || code === "net" || code === "empty" || code === "parse") {
+    aiDown[a.id] = Date.now() + 60e3;
+  }
+}
+function attemptDown(a) {
+  return isAiDown(a.id) || (a.kind === "gemini" && isAiDown("gkey:" + attemptTag(a.key))) || (a.kind === "openrouter" && isAiDown("okey:" + attemptTag(a.key)));
+}
+function gemAttempt(k, m, i) {
+  return { kind: "gemini", key: k, model: m, id: "g:" + attemptTag(k) + ":" + m, timeout: 32000, order: i };
+}
+function buildAttempts(prefer) {
+  const keys = gemKeys(), gm = modelList(), gem = [], or = [];
+  const seen = new Set();
+  const addGem = (k, m) => {
+    if (!k || !m) return;
+    const id = "g:" + attemptTag(k) + ":" + m;
+    if (seen.has(id)) return;
+    seen.add(id); gem.push(gemAttempt(k, m, gem.length));
+  };
+  if (keys.length) {
+    addGem(keys[0], gm[0]);
+    if (keys[1]) addGem(keys[1], gm[1] || gm[0]);
+    else addGem(keys[0], gm[1]);
+    if (!orReady()) { addGem(keys[0], gm[2]); addGem(keys[1] || keys[0], gm[3]); }
+  }
+  if (orReady()) {
+    for (const m of orModelList()) {
+      const id = "o:" + attemptTag(S.orKey) + ":" + m;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      or.push({ kind: "openrouter", key: S.orKey, model: m, id, timeout: 60000 });
+    }
+  }
+  const list = (prefer === "openrouter" && or.length) ? [...or, ...gem] : [...gem, ...or];
+  const up = list.filter(a => !attemptDown(a));
+  const down = list.filter(a => attemptDown(a));
+  const extra = down.slice(0, up.length ? 1 : 2);
+  return [...up, ...extra].slice(0, 7);
+}
+function aiName(a) {
+  const k = a && (a.kind || a.provider);
+  return k === "openrouter" ? "OpenRouter" : "Gemini";
+}
+function gemText(j) {
+  return (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [])
+    .filter(p => !p.thought && p.text).map(p => p.text).join("");
+}
+async function orChat(model, content, opt) {
+  opt = opt || {};
+  const key = opt.key || S.orKey;
+  const ac = new AbortController();
+  const ext = opt.signal;
+  const onAbort = () => { try { ac.abort(); } catch (e) {} };
+  if (ext) ext.addEventListener("abort", onAbort, { once: true });
+  const timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, opt.timeout || 60000);
+  try {
+    const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + key
+      },
+      body: JSON.stringify({ model, messages: [{ role: "user", content }], temperature: 0.2, max_tokens: 8000 }),
+      signal: ac.signal
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = (j.error && j.error.message) || ("HTTP " + r.status);
+      const code = r.status === 429 ? "quota" : (r.status === 401 || r.status === 403) ? "auth" : "";
+      const err = new ApiError(msg, r.status, code);
+      const ra = parseFloat(r.headers.get("retry-after"));
+      if (ra) err.retryAfter = ra * 1000;
+      throw err;
+    }
+    if (j.error) throw new ApiError(j.error.message || "Ошибка OpenRouter", 0, "fail");
+    const m = j.choices && j.choices[0] && j.choices[0].message;
+    let txt = m && m.content;
+    if (Array.isArray(txt)) txt = txt.map(p => p && p.text || "").join("");
+    return String(txt || "");
+  } catch (e) {
+    if (e && e.name === "AbortError") throw new ApiError("Время ожидания истекло", 0, ext && ext.aborted ? "cancel" : "timeout");
+    if (e instanceof ApiError) throw e;
+    throw new ApiError("Нет связи с OpenRouter", 0, "net");
+  } finally {
+    clearTimeout(timer);
+    if (ext) ext.removeEventListener("abort", onAbort);
+  }
+}
+async function solveWithAI(o) {
+  const b64s = o.b64s || await Promise.all(o.photos.map(b64));
+  const parts = [{ text: o.prompt }];
+  for (const d of b64s) parts.push({ inlineData: { mimeType: "image/jpeg", data: d } });
+  const gemBody = { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 8192 } };
+  const orContent = [{ type: "text", text: o.prompt }];
+  for (const d of b64s) orContent.push({ type: "image_url", image_url: { url: "data:image/jpeg;base64," + d, detail: "high" } });
+  const attempts = buildAttempts(o.prefer || "gemini");
+  if (!attempts.length) throw new ApiError("Нет доступного ИИ. Добавь ключ Gemini или OpenRouter в настройках.", 0, "nokey");
+  const deadline = Date.now() + (o.budget || 125000);
+  let last = null, triedDown = false;
+  for (let i = 0; i < attempts.length; i++) {
+    const a = attempts[i];
+    if (attemptDown(a)) {
+      if (attempts.some((b, j) => j > i && !attemptDown(b))) continue;
+      const keyDown = a.kind === "gemini" ? isAiDown("gkey:" + attemptTag(a.key)) : isAiDown("okey:" + attemptTag(a.key));
+      if ((keyDown && last) || triedDown) break;
+      triedDown = true;
+    }
+    const left = deadline - Date.now();
+    if (left < 8000) break;
+    const timeout = Math.min(a.timeout || 45000, left);
+    try {
+      if (o.onStep) o.onStep(i, a, attempts.length);
+      let txt = "";
+      if (a.kind === "gemini") txt = gemText(await gem(a.model, gemBody, { key: a.key, timeout, signal: o.signal }));
+      else txt = await orChat(a.model, orContent, { key: a.key, timeout, signal: o.signal });
+      if (!String(txt || "").trim()) throw new ApiError("Пустой ответ", 0, "empty");
+      return { tasks: parseTasks(txt), provider: a.kind, model: a.model, key: a.key };
+    } catch (e) {
+      if (e && e.code === "cancel") throw e;
+      last = e;
+      markAiDown(a, e);
+      if (o.onFail) o.onFail(a, e);
+    }
+  }
+  throw last || new ApiError("ИИ не ответил. Попробуй ещё раз.", 0, "fail");
+}
+function buildSolvePrompt(topic) {
+  const isEn = cur && cur.lang === "en";
+  return "Jesteś doświadczonym nauczycielem przedmiotu " + ((cur && cur.name) || "") + " w polskim technikum i pomagasz uczniowi rozwiązać zadanie ze zdjęcia.\n" +
+    "Najpierw dokładnie odczytaj treść każdego zadania ze zdjęć. Nie wymyślaj treści, której nie widać. Jeśli fragment jest nieczytelny, napisz w odpowiedzi «nieczytelne» i rozwiąż tylko czytelną część.\n" +
+    "Jeśli zadanie ma podpunkty (a, b, c), rozwiąż każdy osobno i zaznacz literę. W obliczeniach pokaż krótko działania i podaj wynik z jednostką. Nie streszczaj polecenia — od razu podaj rozwiązanie do przepisania.\n" +
+    "Instrukcja ucznia: " + ((cur && cur.ins) || "") + "\n" +
+    (topic && topic.trim() ? "Temat pracy podany przez ucznia: " + topic.trim() + ".\n" : "") +
+    "Język odpowiedzi: " + (isEn ? "angielski" : "polski") + ".\n" +
+    "Zasady: rozwiąż wszystkie zadania po kolei. W matematyce i fizyce sprawdź wynik w pamięci (podstawienie lub działanie odwrotne); jeśli sprawdzenie się nie zgadza, popraw rozwiązanie. Odpowiedź ma być zwykłym tekstem do przepisania ręcznie i przeczytania na głos: bez markdown, gwiazdek, tabel, wypunktowań i emoji.\n" +
+    (isEn ? "Pisz poprawną angielszczyzną, krótko, pełnymi zdaniami." : "Pisz krótko, pełnymi zdaniami, z poprawnymi polskimi znakami. Unikaj skrótów, których nie da się przeczytać na głos.") +
+    " Nie dodawaj zadań, których nie ma na zdjęciach.\n" +
+    'Zwróć WYŁĄCZNIE JSON bez dodatkowego tekstu: {"tasks":[{"title":"Zadanie 1","answer":"..."}]}';
+}
+function buildVerifyPrompt(list, topic) {
+  const isEn = cur && cur.lang === "en";
+  const prev = list.map((t, i) => (t.title || ("Zadanie " + (i + 1))) + ": " + t.answer).join("\n\n");
+  return "Jesteś bardzo dokładnym nauczycielem przedmiotu " + ((cur && cur.name) || "") + " w polskim technikum.\n" +
+    "Na zdjęciach jest zadanie. Poniżej propozycja rozwiązania innego asystenta. Sprawdź ją krok po kroku i porównaj z treścią zadania.\n" +
+    "Instrukcja ucznia: " + ((cur && cur.ins) || "") + "\n" +
+    (topic && topic.trim() ? "Temat pracy: " + topic.trim() + ".\n" : "") +
+    "Język odpowiedzi: " + (isEn ? "angielski" : "polski") + ".\n" +
+    "Zasady: jeśli propozycja jest poprawna, zwróć ją bez zmian. Jeśli jest błąd, popraw tylko błędne fragmenty i podaj pełne poprawione rozwiązanie. Nie dodawaj nowych zadań, zachowaj tę samą liczbę zadań i format. Odpowiedź ma być zwykłym tekstem do przepisania i przeczytania na głos: bez markdown, gwiazdek, tabel i emoji.\n" +
+    'Zwróć WYŁĄCZNIE JSON: {"tasks":[{"title":"...","answer":"..."}]}\n\nPROPOZYCJA DO SPRAWDZENIA:\n' + prev;
 }
 function parseTasks(txt) {
   let s = String(txt || "").trim().replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
@@ -829,77 +1163,125 @@ function parseTasks(txt) {
   return out;
 }
 let genAbort = null, waitOnline = false, genSeq = 0, solving = false;
+function backFromThink() { if (photos.length) show("cam"); else if (tasks.length) show("rd"); else show("cam"); }
 async function generate() {
   const myGen = ++genSeq;
   solving = true; keepAwake();
   if (genAbort) { try { genAbort.abort(); } catch (e) {} }
   const ac = new AbortController(); genAbort = ac; waitOnline = false;
-  show("think"); $("#therr").hidden = true; $("#spin").hidden = false; $("#thcancel").hidden = false;
+  const usePhotos = photos.length ? photos.slice() : lastPhotos.slice();
+  const useTopic = photos.length ? photoTopic : lastTopic;
+  show("think"); $("#therr").hidden = true; $("#thshare").hidden = true; $("#spin").hidden = false; $("#thcancel").hidden = false;
   $("#thmsg").textContent = "ИИ решает задание…";
   $("#thsub").textContent = "Обычно это 10–30 секунд";
   try {
-    if (!S.key) throw new ApiError("Добавь ключ Gemini", 0, "nokey");
+    if (!gemKeys().length && !orReady()) throw new ApiError("Нет ключа Gemini и нет резерва OpenRouter", 0, "nokey");
     if (!navigator.onLine) throw new ApiError("Нет интернета", 0, "net");
-    try { await savePhotos(); } catch (x) {}
-    const prompt = "Jesteś asystentem ucznia polskiego technikum. Przedmiot: " + cur.name + ". Na zdjęciach jest zadanie (kilka zdjęć to kolejne części tego samego arkusza).\n" +
-      "Instrukcja ucznia: " + cur.ins + "\n" +
-      (photoTopic.trim() ? "Temat pracy podany przez ucznia: " + photoTopic.trim() + ".\n" : "") +
-      "Język odpowiedzi: " + (cur.lang === "en" ? "angielski" : "polski") + ".\n" +
-      "Zasady: rozwiąż wszystkie zadania po kolei; odpowiedź ma być zwykłym tekstem do przepisania ręcznie i przeczytania na głos (bez markdown, gwiazdek, tabel, wypunktowań i emoji).\n" +
-      "Pisz krótko, pełnymi zdaniami, z poprawnymi polskimi znakami. Unikaj skrótów, których nie da się przeczytać na głos.\n" +
-      'Zwróć WYŁĄCZNIE JSON bez dodatkowego tekstu: {"tasks":[{"title":"Zadanie 1","answer":"..."}]}';
-    const parts = [{ text: prompt }];
-    for (const p of photos) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(p) } });
-    const body = { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } };
-    let j = null, last = null;
-    const models = modelList();
-    for (const m of models) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          $("#thsub").textContent = "Модель " + m + (attempt ? " · повтор…" : "") + " · это 10–30 секунд";
-          j = await gem(m, body, { timeout: 120000, signal: ac.signal });
-          break;
-        } catch (e) {
-          last = e;
-          if (e.code === "cancel") throw e;
-          if ((e.status === 429 || e.status === 503) && attempt === 0) {
-            const wait = e.status === 429 ? 12000 : 3000;
-            $("#thsub").textContent = (e.status === 429 ? "Лимит Gemini, жду 12 секунд…" : "Сервер перегружен, пробую ещё раз…");
-            await sleep(wait);
-            continue;
-          }
-          break;
-        }
+    if (!usePhotos.length) throw new ApiError("Нет фото задания. Сделай новое фото.", 0, "nophoto");
+    if (!photos.length && lastLessonId && cur && lastLessonId !== cur.id) throw new ApiError("Сохранённые фото от другого урока. Сделай новое фото.", 0, "nophoto");
+    if (photos.length) { try { await savePhotos(); } catch (x) {} }
+    const prompt = buildSolvePrompt(useTopic);
+    const res = await solveWithAI({
+      prompt, photos: usePhotos, prefer: "gemini", budget: 125000, signal: ac.signal,
+      onStep: (i, a) => {
+        if (i === 0) $("#thsub").textContent = "Решаю через " + aiName(a) + " · " + a.model + " · 10–30 секунд";
+        else if (a.kind === "openrouter") $("#thsub").textContent = "Gemini не ответил — переключаюсь на бесплатный резерв OpenRouter…";
+        else $("#thsub").textContent = "Пробую запасную модель Gemini…";
       }
-      if (j) break;
-    }
-    if (!j) throw last || new ApiError("Не получилось", 0, "fail");
-    const txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [])
-      .filter(p => !p.thought && p.text).map(p => p.text).join("");
-    tasks = parseTasks(txt); ti = 0; wi = 0;
-    bump("solve"); await idbDel("misc", "photos"); pendingPhotos = null; photos = [];
+    });
+    tasks = res.tasks; ti = 0; wi = 0;
+    lastPhotos = usePhotos.slice(); lastTopic = useTopic; lastLessonId = cur ? cur.id : ""; lastSolveProvider = res.provider;
+    bump("solve");
+    try { await idbPut("misc", "lastSolve", { blobs: lastPhotos, topic: lastTopic, lessonId: lastLessonId, at: Date.now(), provider: lastSolveProvider }); } catch (e) {}
+    await idbDel("misc", "photos"); pendingPhotos = null; photos = [];
     photoTopic = ""; const te = $("#ctopic"); if (te) te.value = "";
     openReader();
+    toast("Готово: " + aiName(res) + (res.provider === "openrouter" ? " (резерв)" : "") + ". Проверить ответ — кнопка внизу.", 5000);
   } catch (e) {
     if (myGen !== genSeq) return;
-    if (e.code === "cancel") { show("cam"); return; }
+    if (e.code === "cancel") { backFromThink(); return; }
     $("#spin").hidden = true; $("#therr").hidden = false; $("#thcancel").hidden = true;
+    $("#thshare").hidden = !(photos.length || lastPhotos.length);
     $("#thmsg").textContent = "Не получилось";
-    if (e.code === "nokey") $("#thsub").textContent = "Добавь ключ Gemini в настройках (кнопка ⚙️).";
+    if (e.code === "nokey") $("#thsub").textContent = "Добавь ключ Gemini или бесплатный резерв OpenRouter в настройках (кнопка ⚙️).";
+    else if (e.code === "nophoto") $("#thsub").textContent = "Нет фото задания. Вернись и сделай новое фото.";
     else if (e.code === "net") { waitOnline = true; $("#thsub").textContent = "Нет интернета. Фото сохранены. Как только связь появится — попробую сам."; }
-    else if (e.status === 429) $("#thsub").textContent = "Лимит запросов Gemini. Подожди минуту и нажми «Повторить».";
+    else if (e.status === 429) {
+      const both = gemKeys().length && orReady();
+      $("#thsub").textContent = both ? "Лимиты закончились и в Gemini, и в OpenRouter. Подожди немного и нажми «Повторить»." : (orReady() ? "Лимит OpenRouter. Подожди минуту и нажми «Повторить»." : "Лимит Gemini. Добавь бесплатный резерв OpenRouter в настройках — тогда приложение будет переключаться само.");
+    }
+    else if (e.status === 401 || e.status === 403 || e.code === "auth") $("#thsub").textContent = "Ключ не работает. Проверь ключ Gemini и ключ OpenRouter в настройках.";
     else if (e.status === 400 && /api key/i.test(e.message)) $("#thsub").textContent = "Ключ Gemini неверный. Проверь его в настройках.";
-    else if (e.status === 404) $("#thsub").textContent = "Модель «" + modelList()[0] + "» недоступна. Поменяй модель в настройках.";
-    else if (e.code === "timeout") $("#thsub").textContent = "Gemini слишком долго не отвечает. Попробуй ещё раз.";
+    else if (e.status === 402) $("#thsub").textContent = "На счету OpenRouter недостаточно средств. Выбери бесплатную модель с пометкой «бесплатно» или проверь ключ.";
+    else if (/no endpoints|data policy|privacy|training/i.test(String(e.message || ""))) $("#thsub").textContent = "OpenRouter: эта модель просит разрешение на обучение. Открой openrouter.ai → Settings → Privacy и разреши, либо выбери другую бесплатную модель.";
+    else if (e.status === 404) $("#thsub").textContent = "Модель недоступна. Поменяй модель в настройках или нажми «Повторить» — попробую другую.";
+    else if (e.code === "timeout") $("#thsub").textContent = "Сервис слишком долго не отвечает. Попробуй ещё раз.";
+    else if (e.code === "parse") $("#thsub").textContent = "ИИ ответил, но ответ не удалось разобрать. Нажми «Повторить» — отправлю ещё раз.";
     else $("#thsub").textContent = e.message ? String(e.message).slice(0, 160) : "Попробуй ещё раз или сделай фото чётче.";
     try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (x) {}
   } finally {
     if (myGen === genSeq) { solving = false; if (!playing) releaseWake(); }
   }
 }
+async function verifyAnswer() {
+  if (verifying) return;
+  if (!lastPhotos.length) { toast("Нет сохранённых фото. Сделай новое фото."); return; }
+  if (lastLessonId && cur && lastLessonId !== cur.id) { toast("Сохранённые фото от другого урока."); return; }
+  if (!gemKeys().length && !orReady()) { toast("Нет ИИ для проверки. Добавь ключ в настройках."); return; }
+  const checkKind = lastSolveProvider === "gemini" ? "openrouter" : "gemini";
+  const independent = checkKind === "openrouter" ? orReady() : gemKeys().length > 0;
+  const preferredUp = buildAttempts(checkKind).some(a => a.kind === checkKind && !attemptDown(a));
+  if (!independent) toast("Второго ИИ нет — проверю тем же. Для независимой проверки добавь резерв OpenRouter.", 5500);
+  else if (!preferredUp) toast("Второй ИИ сейчас в лимите — проверю доступным. Это может быть тот же сервис.", 6000);
+  const old = JSON.stringify(tasks), oldWi = wi;
+  verifying = true; state(); keepAwake();
+  try {
+    const res = await solveWithAI({
+      prompt: buildVerifyPrompt(tasks, lastTopic), photos: lastPhotos,
+      prefer: lastSolveProvider === "gemini" ? "openrouter" : "gemini",
+      budget: 125000,
+      onStep: (i, a) => { if (i === 0) toast("Проверяю через " + aiName(a) + "…", 6000); }
+    });
+    const changed = JSON.stringify(res.tasks) !== old;
+    tasks = res.tasks; lastSolveProvider = res.provider;
+    ti = Math.min(ti, tasks.length - 1);
+    loadTask(ti); wi = Math.min(oldWi, words.length); mark(); state(); saveLast();
+    try { await idbPut("misc", "lastSolve", { blobs: lastPhotos, topic: lastTopic, lessonId: lastLessonId, at: Date.now(), provider: lastSolveProvider }); } catch (e) {}
+    toast(changed ? "✅ Нашёл ошибку и исправил ответ" : "✅ Проверено: ошибок нет", 4500);
+    if (changed) flash("✓ Исправлено");
+  } catch (e) {
+    if (e.code !== "cancel") toast("Проверка не удалась: " + reason(e), 4500);
+  } finally {
+    verifying = false; state(); if (!playing) releaseWake();
+  }
+}
+async function shareTask() {
+  const src = photos.length ? photos.slice() : lastPhotos.slice();
+  const topic = photos.length ? photoTopic : lastTopic;
+  if (!src.length) { toast("Сначала сделай фото задания"); return; }
+  const text = "Pomóż rozwiązać zadanie ze zdjęć. Przedmiot: " + ((cur && cur.name) || "") + ". " +
+    (topic ? "Temat: " + topic + ". " : "") +
+    "Odpowiedz " + ((cur && cur.lang === "en") ? "po angielsku" : "po polsku") + ", krótko, krok po kroku, bez markdown. Jeśli tekst jest nieczytelny, napisz o tym.";
+  const files = src.map((b, i) => new File([b], "zadanie-" + (i + 1) + ".jpg", { type: "image/jpeg" }));
+  try {
+    if (navigator.canShare && navigator.canShare({ files })) {
+      await navigator.share({ files, text, title: "Zadanie" });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  try { await navigator.clipboard.writeText(text); } catch (e) {}
+  toast("Текст скопирован. Открой ChatGPT или Gemini и вставь его.", 5000);
+  const w = window.open("https://chatgpt.com/", "_blank");
+  if (!w) location.href = "https://chatgpt.com/";
+}
 $("#retry").onclick = generate;
-$("#thback").onclick = () => show("cam");
-$("#thset").onclick = () => { drawSet(); show("set"); };
+$("#thback").onclick = backFromThink;
+$("#thset").onclick = () => { drawSet(); show("set"); maybeLoadOrModels(); };
+$("#thshare").onclick = shareTask;
+$("#camShare").onclick = shareTask;
+$("#verifyBtn").onclick = verifyAnswer;
 window.addEventListener("online", () => {
   if (waitOnline && $("#think").classList.contains("on")) { waitOnline = false; generate(); }
 });
@@ -1089,9 +1471,16 @@ function mark() {
 }
 function state(msg) {
   const el = $("#state");
+  const vb = $("#verifyBtn");
+  if (vb) {
+    const can = !msg && !playing && !verifying && tasks.length > 0 && lastPhotos.length > 0;
+    vb.hidden = !can;
+    vb.disabled = verifying;
+  }
   if (msg) { el.textContent = msg; return; }
   const lab = PLABEL[provider] || provider;
-  if (playing) el.textContent = "читаю… " + lab;
+  if (verifying) el.textContent = "проверяю ответ…";
+  else if (playing) el.textContent = "читаю… " + lab;
   else if (wi >= words.length) el.textContent = "прочитано · 1 касание — повторить · 2 — дальше";
   else el.textContent = "нажми, чтобы читать · " + lab;
   $("#spv").textContent = S.speed + "×";
@@ -1289,7 +1678,8 @@ function act(n) {
     else flash("Это первое задание");
   } else if (n >= 5) {
     stop();
-    dialog("Решить всё заново?", "Это потратит один запрос Gemini и заменит ответы.", "Решить", () => { flash("🔄 Решаю заново…"); setTimeout(generate, 300); }, false);
+    if (!photos.length && !lastPhotos.length) { flash("Фото не сохранились — сделай новое"); show("cam"); return; }
+    dialog("Решить всё заново?", "Отправлю сохранённые фото ещё раз. Это один запрос ИИ, ответы заменятся.", "Решить", () => { flash("🔄 Решаю заново…"); setTimeout(generate, 300); }, false);
   }
 }
 function cycleProvider() {
@@ -1391,19 +1781,27 @@ $("#hclose").onclick = () => $("#help").classList.remove("on");
 const vsel = $("#gv");
 VOICES.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; vsel.append(o); });
 function drawSet() {
-  $("#key").value = S.key; $("#tm").value = S.tm; $("#vm").value = S.vm; vsel.value = S.gv;
+  $("#key").value = S.key; $("#key2").value = S.key2 || ""; $("#tm").value = S.tm; $("#vm").value = S.vm; vsel.value = S.gv;
+  $("#orkey").value = S.orKey || "";
+  drawOrModels();
+  $("#orBox").classList.toggle("on", orReady());
+  const gn = $("#gmNote");
+  if (gn) gn.textContent = (Array.isArray(S.gmList) && S.gmList.length)
+    ? "В запасе Gemini: " + S.gmList.slice(0, 5).join(", ") + ". При сбое основной модели приложение попробует их."
+    : "Можно найти все доступные модели Gemini. Это бесплатно и не тратит лимит решений.";
+  updateAiNote();
   document.querySelectorAll("#engRow button").forEach(b => b.classList.toggle("on", b.dataset.eng === S.eng));
   const lang = (cur && cur.lang) || "pl";
   const pv = phoneVoiceFor(lang);
   $("#phoneBox").classList.toggle("on", S.eng === "phone" || (S.eng === "auto" && !!pv));
   $("#gtBox").classList.toggle("on", S.eng === "gtrans" || (S.eng === "auto" && !pv && online()));
-  $("#gemBox").classList.toggle("on", S.eng === "gemini" || (S.eng === "auto" && !pv && !online() && !!S.key));
+  $("#gemBox").classList.toggle("on", S.eng === "gemini" || (S.eng === "auto" && !pv && !online() && gemKeys().length > 0));
   const note = $("#engNote");
   if (S.eng === "auto") {
     note.innerHTML = pv ? "Авто: сначала <b>" + esc(pv.name) + "</b> (телефон, бесплатно), потом Google, потом Gemini."
       : (online() ? "Авто: польского голоса в телефоне нет → <b>Google</b> (бесплатно, интернет)." : "Авто: интернета нет и польского голоса нет → попробую Gemini, если есть ключ.");
   } else if (S.eng === "phone" && !pv) note.innerHTML = "⚠️ В телефоне нет польского голоса. Установи его (ниже) или выбери Google.";
-  else if (S.eng === "gemini" && !S.key) note.innerHTML = "⚠️ Для голоса Gemini нужен ключ.";
+  else if (S.eng === "gemini" && !gemKeys().length) note.innerHTML = "⚠️ Для голоса Gemini нужен ключ.";
   else note.textContent = "";
   const r = $("#grpRow"); r.textContent = "";
   [2, 3, 4, 5].forEach(n => { const b = document.createElement("button"); b.className = "sec" + (n === S.grp ? " sel" : ""); b.textContent = n; b.onclick = () => { S.grp = n; save(); drawSet(); mark(); }; r.append(b); });
@@ -1418,9 +1816,23 @@ async function updateCacheNote() {
   const el = $("#cacheNote");
   if (el) el.textContent = s.n ? "Сохранено: " + s.n + " фрагм. · " + mb + " МБ. Повторное чтение не тратит лимит." : "Пока пусто. Озвучка Gemini сохраняется сюда автоматически.";
 }
-$("#key").oninput = e => { S.key = e.target.value.trim(); save(); $("#nokey").hidden = !!S.key; };
+function updateAiNote() {
+  const ai = $("#aiNote"); if (!ai) return;
+  const nk = gemKeys().length;
+  if (nk && orReady()) ai.innerHTML = "🛡 Решает <b>Gemini</b>" + (nk > 1 ? " (ключей: " + nk + ")" : "") + ", при сбое — <b>OpenRouter</b>. Резерв включён.";
+  else if (nk) ai.innerHTML = "Решает <b>Gemini</b>. Резерв OpenRouter не настроен — при лимите придётся ждать.";
+  else if (orReady()) ai.innerHTML = "Решает <b>OpenRouter</b> (Gemini-ключа нет). Это бесплатный резерв.";
+  else ai.innerHTML = "⚠️ Нет ключа. Решение заданий не будет работать.";
+}
+$("#key").oninput = e => { S.key = e.target.value.trim(); save(); $("#nokey").hidden = !!(gemKeys().length || orReady()); updateAiNote(); };
+$("#key2").oninput = e => { S.key2 = e.target.value.trim(); save(); $("#nokey").hidden = !!(gemKeys().length || orReady()); updateAiNote(); };
 $("#tm").oninput = e => { S.tm = e.target.value.trim(); save(); };
 $("#vm").oninput = e => { S.vm = e.target.value.trim(); save(); };
+$("#orkey").oninput = e => { S.orKey = e.target.value.trim(); save(); $("#nokey").hidden = !!(gemKeys().length || orReady()); $("#orBox").classList.toggle("on", orReady()); updateAiNote(); };
+$("#orm").onchange = e => { S.orModel = e.target.value; save(); };
+$("#orTest").onclick = testOR;
+$("#orLoad").onclick = () => loadOrModels(false);
+$("#gmLoad").onclick = () => loadGemModels(false);
 vsel.onchange = () => { S.gv = vsel.value; save(); testGem(); };
 document.querySelectorAll("#engRow button").forEach(b => b.onclick = () => { S.eng = b.dataset.eng; save(); drawSet(); });
 $("#pvoice").onchange = e => { S.pvoice = e.target.value; save(); drawSet(); testPhone(); };
@@ -1429,15 +1841,105 @@ $("#pvoiceTest").onclick = testPhone;
 $("#gtTest").onclick = testGT;
 $("#vtest").onclick = testGem;
 $("#gvLoad").onclick = loadPlVoices;
-$("#gear").onclick = () => { drawSet(); show("set"); };
-$("#nokey").onclick = () => { drawSet(); show("set"); };
+$("#gear").onclick = () => { drawSet(); show("set"); maybeLoadOrModels(); maybeLoadGemModels(); };
+$("#nokey").onclick = () => { drawSet(); show("set"); maybeLoadOrModels(); maybeLoadGemModels(); };
 $("#cacheInfo").onclick = async () => { const s = await cacheStats(); toast("Кэш: " + s.n + " фрагм., " + (s.b / 1048576).toFixed(1) + " МБ"); updateCacheNote(); };
 $("#cacheClear").onclick = async () => { await cacheClear(); toast("Кэш очищен"); updateCacheNote(); };
 $("#norm").onchange = e => { S.norm = e.target.checked; save(); };
 $("#resume").onchange = e => { S.resume = e.target.checked; save(); };
 $("#autofb").onchange = e => { S.autofb = e.target.checked; save(); };
 $("#cont").onchange = e => { S.cont = e.target.checked; save(); };
-$("#ver").textContent = "Версия " + VER + " · голоса: телефон / Google / Gemini";
+$("#ver").textContent = "Версия " + VER + " · голоса: телефон / Google / Gemini · резерв: OpenRouter";
+
+let orLoading = false;
+const OR_NAMES = {
+  "nvidia/nemotron-3.5-super-vl:free": "NVIDIA Nemotron 3.5 Super VL",
+  "google/gemma-4-31b-it:free": "Google Gemma 4 31B",
+  "google/gemma-4-26b-a4b-it:free": "Google Gemma 4 26B",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "NVIDIA Nemotron 3 Nano Omni"
+};
+function orDefaultList() {
+  return Object.keys(OR_NAMES).map(id => ({ id, name: OR_NAMES[id] + " · бесплатно" }));
+}
+function drawOrModels() {
+  const sel = $("#orm"); if (!sel) return;
+  const seen = new Set(), list = [];
+  const add = m => { if (!m || !m.id || seen.has(m.id)) return; seen.add(m.id); list.push(m); };
+  (Array.isArray(S.orList) ? S.orList : []).forEach(add);
+  orDefaultList().forEach(add);
+  if (S.orModel) add({ id: S.orModel, name: OR_NAMES[S.orModel] || S.orModel });
+  sel.textContent = "";
+  list.forEach(m => {
+    const o = document.createElement("option");
+    o.value = m.id;
+    o.textContent = (m.name || m.id) + (/:free$/.test(m.id) && !/бесплатно/.test(m.name || "") ? " · бесплатно" : "");
+    sel.append(o);
+  });
+  if (!sel.options.length) {
+    const o = document.createElement("option"); o.value = ""; o.textContent = "Сначала добавь ключ OpenRouter"; sel.append(o);
+  }
+  sel.value = list.some(m => m.id === S.orModel) ? S.orModel : (list[0] && list[0].id) || "";
+}
+async function loadOrModels(silent) {
+  if (!orReady()) { if (!silent) $("#orNote").textContent = "❌ Сначала вставь ключ OpenRouter."; return; }
+  if (orLoading) return;
+  orLoading = true;
+  const note = $("#orNote");
+  if (!silent) note.textContent = "Ищу бесплатные модели с поддержкой фото…";
+  const ac = new AbortController(); const timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, 20000);
+  try {
+    const r = await fetch("https://openrouter.ai/api/v1/models", { signal: ac.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new ApiError((j.error && j.error.message) || ("HTTP " + r.status), r.status);
+    const arr = Array.isArray(j.data) ? j.data : [];
+    const free = arr.filter(m => {
+      const p = m.pricing || {};
+      const mods = (m.architecture && m.architecture.input_modalities) || [];
+      const out = (m.architecture && m.architecture.output_modalities) || ["text"];
+      const id = String(m.id || "");
+      return Number(p.prompt) === 0 && Number(p.completion) === 0 && mods.includes("image") && out.includes("text") &&
+        !/lyria|music|embed|whisper|tts|audio-only/i.test(id) && !/^stealth\//.test(id);
+    });
+    const pref = Object.keys(OR_NAMES);
+    const rank = id => { const i = pref.indexOf(id); return i >= 0 ? i : 50; };
+    free.sort((a, b) => rank(a.id) - rank(b.id) || ((b.context_length || 0) - (a.context_length || 0)));
+    const list = free.slice(0, 24).map(m => ({ id: m.id, name: m.name || m.id }));
+    if (!list.length) throw new ApiError("бесплатных моделей с фото не найдено", 0, "empty");
+    S.orList = list; S.orListAt = Date.now(); save();
+    if (!S.orModel || !list.some(m => m.id === S.orModel)) { S.orModel = list[0].id; save(); }
+    drawOrModels(); drawSet();
+    if (!silent) note.textContent = "✅ Найдено моделей: " + list.length + ". Выбрана " + (OR_NAMES[S.orModel] || S.orModel) + ".";
+  } catch (e) {
+    S.orListAt = Date.now(); save();
+    if (!silent) note.textContent = "❌ Не удалось получить список: " + (e.name === "AbortError" ? "слишком долго" : reason(e)) + ". Можно оставить модель по умолчанию.";
+  } finally {
+    clearTimeout(timer); orLoading = false;
+  }
+}
+async function testOR() {
+  const note = $("#orNote");
+  if (!orReady()) { note.textContent = "❌ Вставь ключ OpenRouter."; return; }
+  note.textContent = "Проверяю ключ…";
+  const ac = new AbortController(); const timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, 20000);
+  try {
+    const r = await fetch("https://openrouter.ai/api/v1/key", { headers: { "Authorization": "Bearer " + S.orKey }, signal: ac.signal });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new ApiError((j.error && j.error.message) || ("HTTP " + r.status), r.status);
+    const d = j.data || {};
+    let msg = "✅ Ключ работает.";
+    if (typeof d.limit_remaining === "number" && d.limit_remaining > 0) msg += " Остаток кредита: $" + Number(d.limit_remaining).toFixed(2) + ".";
+    if (typeof d.usage === "number" && d.usage > 0) msg += " Использовано: $" + Number(d.usage).toFixed(2) + ".";
+    if (d.is_free_tier === true) msg += " Бесплатный уровень: обычно около 50 бесплатных запросов в день.";
+    note.textContent = msg;
+    await loadOrModels(true);
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) note.textContent = "❌ Ключ OpenRouter неверный. Скопируй его ещё раз из openrouter.ai → Keys.";
+    else note.textContent = "❌ " + (e.name === "AbortError" ? " OpenRouter не ответил." : reason(e)) + " Проверь интернет и ключ.";
+  } finally { clearTimeout(timer); }
+}
+function maybeLoadOrModels() {
+  if (orReady() && (!Array.isArray(S.orList) || !S.orList.length || Date.now() - (S.orListAt || 0) > 86400e3)) loadOrModels(true);
+}
 
 async function testPhone() {
   const lang = (cur && cur.lang) || "pl";
@@ -1480,7 +1982,7 @@ async function testGT() {
 }
 async function testGem() {
   const note = $("#gvNote"); note.textContent = "Готовлю голос Gemini…";
-  if (!S.key) { note.textContent = "❌ Нужен ключ Gemini."; return; }
+  if (!gemKeys().length) { note.textContent = "❌ Нужен ключ Gemini."; return; }
   const lang = (cur && cur.lang) || "pl";
   const txt = lang === "en" ? "Hello! This is the Gemini voice." : "Cześć! Tak brzmi wybrany głos Gemini.";
   try {
@@ -1496,10 +1998,10 @@ async function testGem() {
   }
 }
 async function loadPlVoices() {
-  if (!S.key) { toast("Сначала добавь ключ Gemini"); return; }
+  if (!gemKeys().length) { toast("Сначала добавь ключ Gemini"); return; }
   toast("Загружаю голоса…");
   try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/voices?language_code=pl-PL&page_size=100", { headers: { "x-goog-api-key": S.key } });
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/voices?language_code=pl-PL&page_size=100", { headers: { "x-goog-api-key": gemKeys()[0] } });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new ApiError((j.error && j.error.message) || ("HTTP " + r.status), r.status);
     const arr = j.voices || j.voiceList || j.items || [];
@@ -1542,11 +2044,12 @@ async function runDiag() {
     } catch (e) { rNet("bad", "нет связи."); }
 
     let models = [];
-    if (!S.key) dgAdd("Ключ Gemini", "не добавлен. Решение заданий недоступно.")("bad");
+    const gk = gemKeys()[0];
+    if (!gk) dgAdd("Ключ Gemini", orReady() ? "не добавлен, но есть резерв OpenRouter." : "не добавлен. Решение заданий недоступно.")(orReady() ? "warn" : "bad");
     else {
       const r = dgAdd("Ключ Gemini", "проверяю…");
       try {
-        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", { headers: { "x-goog-api-key": S.key } });
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", { headers: { "x-goog-api-key": gk } });
         const j = await resp.json().catch(() => ({}));
         if (!resp.ok) throw new ApiError((j.error && j.error.message) || ("HTTP " + resp.status), resp.status);
         models = (j.models || []).map(m => String(m.name || "").replace(/^models\//, ""));
@@ -1554,16 +2057,28 @@ async function runDiag() {
       } catch (e) { r("bad", reason(e) + ". Проверь ключ в настройках."); }
     }
 
-    if (S.key && net) {
+    if (gk && net) {
       const r = dgAdd("Модель заданий", "пробую " + modelList()[0] + "…");
       try {
-        const j = await gem(modelList()[0], { contents: [{ role: "user", parts: [{ text: "Odpowiedz jednym słowem: OK" }] }], generationConfig: { maxOutputTokens: 20, temperature: 0 } }, { timeout: 30000 });
+        const j = await gem(modelList()[0], { contents: [{ role: "user", parts: [{ text: "Odpowiedz jednym słowem: OK" }] }], generationConfig: { maxOutputTokens: 20, temperature: 0 } }, { timeout: 30000, key: gk });
         const txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
         r("ok", "ответила: " + (txt || "(пусто)") + ". Модель: " + modelList()[0] + ".");
       } catch (e) { r(e.status === 429 ? "warn" : "bad", reason(e) + ". Поменяй модель в настройках."); }
     }
 
-    if (S.key && net) {
+    if (orReady()) {
+      const r = dgAdd("Резерв OpenRouter", "проверяю ключ и модель " + S.orModel + "…");
+      try {
+        const out = await orChat(S.orModel, [{ type: "text", text: "Odpowiedz jednym słowem: OK" }], { timeout: 45000 });
+        r("ok", "работает. Модель " + S.orModel + " ответила: " + (out.trim() || "(пусто)") + ".");
+      } catch (e) {
+        r(e.status === 429 ? "warn" : "bad", reason(e) + ". Проверь ключ и выбери другую модель в настройках.");
+      }
+    } else {
+      dgAdd("Резерв OpenRouter", "не настроен. Если лимит Gemini закончится, решения остановятся.")("warn");
+    }
+
+    if (gemKeys().length && net) {
       const r = dgAdd("Голос Gemini", "трачу 1 запрос на проверку…");
       try {
         const lang = (cur && cur.lang) || "pl";
@@ -1615,13 +2130,18 @@ $("#diag").onclick = runDiag;
 
 // ===== Старт =====
 load(); drawHome(); drawThumbs(); drawSet(); refreshVoices(); drawGstat();
-setTimeout(() => { drawHome(); refreshVoices(); drawGstat(); }, 1200);
+setTimeout(() => { drawHome(); refreshVoices(); drawGstat(); maybeLoadOrModels(); maybeLoadGemModels(); }, 1200);
 (async () => {
   pendingPhotos = await idbGet("misc", "photos");
   if (pendingPhotos && pendingPhotos.blobs) {
     photoTopic = pendingPhotos.topic || "";
     const te = $("#ctopic"); if (te) te.value = photoTopic;
     drawResume();
+  }
+  const ls = await idbGet("misc", "lastSolve");
+  if (ls && ls.blobs && ls.blobs.length && Date.now() - (ls.at || 0) < 24 * 3600e3) {
+    lastPhotos = ls.blobs.slice(); lastTopic = ls.topic || ""; lastLessonId = ls.lessonId || ""; lastSolveProvider = ls.provider || "";
+    drawThumbs();
   }
   updateCacheNote();
 })();
