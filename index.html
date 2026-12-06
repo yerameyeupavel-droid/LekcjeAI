@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#6c5ce7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9,9 +10,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Lekcje AI</title>
 <style>
-:root{--bg:#f3f4fb;--card:#fff;--tx:#1a1c2c;--mut:#686c84;--ac:#6c5ce7;--ac2:#00b4d8;--bd:#e2e4f0;--cur:#6c5ce7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f1d;--card:#1a1c30;--tx:#eceef9;--mut:#9094ad;--bd:#2a2d47;--cur:#a29bfe}}
-:root[data-theme="dark"]{--bg:#0e0f1d;--card:#1a1c30;--tx:#eceef9;--mut:#9094ad;--bd:#2a2d47;--cur:#a29bfe}
+:root{--bg:#f3f4fb;--card:#fff;--tx:#1a1c2c;--mut:#686c84;--ac:#6c5ce7;--ac2:#00b4d8;--bd:#e2e4f0;--cur:#6c5ce7;--ok:#1a9d63;--warn:#b7791f;--bad:#d64545;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0f1d;--card:#1a1c30;--tx:#eceef9;--mut:#9094ad;--bd:#2a2d47;--cur:#a29bfe;--ok:#3ddc97;--warn:#f0c674;--bad:#ff7b7b}}
+:root[data-theme="dark"]{--bg:#0e0f1d;--card:#1a1c30;--tx:#eceef9;--mut:#9094ad;--bd:#2a2d47;--cur:#a29bfe;--ok:#3ddc97;--warn:#f0c674;--bad:#ff7b7b}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 #app{height:100%;max-width:560px;margin:0 auto}
@@ -27,7 +28,7 @@ button,select{font:inherit;border:0;cursor:pointer;color:var(--tx)}
 .back{background:none;color:var(--mut);padding:6px 0;font-size:15px;text-align:left}
 .big{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:18px;padding:18px;font-size:18px;font-weight:700}
 .big:disabled{opacity:.4}
-.sec{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.sec{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;font-weight:600;font-size:14px}
 .sec.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
 .sec.red{background:#e5484d;border-color:#e5484d;color:#fff}
 .row{display:flex;gap:10px}
@@ -48,22 +49,53 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
 .dlg.on{display:flex}
 .box{background:var(--card);border-radius:20px;padding:20px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
 /* читалка */
-#rd{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;gap:8px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac) 22%,var(--bg)),var(--bg) 70%)}
+#rd{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;gap:8px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac) 22%,var(--bg)),var(--bg) 70%)}
+#rd .chip{padding:7px 9px;min-width:32px;font-size:14px}
 #rd.hold{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ac2) 35%,var(--bg)),var(--bg) 70%)}
-.bar .t{flex:1;text-align:center;font-weight:600;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{flex:1;min-width:0;text-align:center;font-weight:600;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #prog{height:4px;border-radius:4px;background:var(--bd);overflow:hidden}
 #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .2s}
 #big{font-size:clamp(26px,8vw,46px);font-weight:800;text-align:center;min-height:1.3em;padding:10px 0;word-break:break-word}
 #txt{flex:1;overflow:hidden;font-size:18px;line-height:1.6;color:var(--mut);position:relative}
 #txt b{font-weight:400;padding:1px 2px;border-radius:6px}
 #txt b.d{opacity:.45}#txt b.c{background:var(--cur);color:#fff}
-#state{text-align:center;color:var(--mut);font-size:14px;padding-bottom:6px}
+#state{text-align:center;color:var(--mut);font-size:14px;padding-bottom:6px;min-height:20px}
 #flash{position:absolute;left:12px;right:12px;top:42%;text-align:center;font-size:24px;font-weight:700;opacity:0;pointer-events:none}
 #flash.f{animation:fl 1.1s ease-out}
 @keyframes fl{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
-#help{position:absolute;inset:0;background:var(--bg);padding:24px;display:none;flex-direction:column;gap:10px;z-index:5}
+#help{position:absolute;inset:0;background:var(--bg);padding:24px;display:none;flex-direction:column;gap:10px;z-index:5;overflow:auto}
 #help.on{display:flex}
 #help p{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+/* настройки */
+.box2{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.box2.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.box2>label{margin-top:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 6px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+.seg button span{font-size:20px;line-height:1.1}
+.seg button.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac);color:var(--cur)}
+.mini{font-size:12.5px;color:var(--mut);margin:0;line-height:1.4}
+.mini b{color:var(--tx)}
+.tg{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tx);margin:0;line-height:1.3}
+.tg input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ac);flex:none}
+.tgl{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+details p,details ol{font-size:13px;color:var(--mut);line-height:1.45;margin:8px 0 0}
+details ol{padding-left:20px}
+details li{margin:3px 0}
+#diagOut{display:flex;flex-direction:column;gap:8px}
+.dg{display:flex;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;align-items:flex-start}
+.dg .i{font-size:18px;line-height:1.2;flex:none}
+.dg b{display:block;font-size:14px}
+.dg small{color:var(--mut);font-size:12px;line-height:1.35;display:block}
+#cacheNote{margin:0}
+.rcard{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer}
+.rcard .e{font-size:26px}
+.rcard b{display:block;font-size:15px}
+.rcard small{color:var(--mut);font-size:12px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;background:#1a1c30;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;z-index:20;transform:translateY(160%);transition:transform .25s;pointer-events:none;box-shadow:0 8px 30px #0006}
+#toast.on{transform:none}
 </style></head><body>
 <div id="app">
 
@@ -71,26 +103,96 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
  <div class="bar"><h1 style="flex:1">Мои уроки</h1><button class="chip" id="gear">⚙️</button></div>
  <p class="mut">Выбери урок. Ответы будут на польском (или на английском для английского).</p>
  <div id="nokey" hidden>🔑 Сначала добавь бесплатный ключ Gemini. Нажми сюда.</div>
+ <div id="resumeBox"></div>
  <div id="grid"></div>
 </section>
 
 <section id="set" class="scr">
  <button class="back" data-go="home">← Назад</button>
  <h2>Настройки</h2>
+
  <label for="key">Ключ Gemini (хранится только на этом телефоне)</label>
- <input type="password" id="key" placeholder="AIza..." autocomplete="off">
- <label>Какой голос использовать</label>
- <div class="row"><button class="sec" id="mg">✨ Голос Gemini</button><button class="sec" id="mp">📱 Голос телефона</button></div>
- <label for="gv">Голос Gemini</label>
- <select id="gv"></select>
- <button class="sec" id="vtest" style="flex:none">▶ Проверить голос</button>
- <p class="mut" id="vnote"></p>
- <label>Сколько слов читать за раз</label>
+ <input type="password" id="key" placeholder="AIza..." autocomplete="off" spellcheck="false">
+ <p class="mini">Ключ нужен для решения заданий и для голоса Gemini. Голос телефона и голос Google работают без ключа.</p>
+
+ <label>Чем читать ответ</label>
+ <div class="seg" id="engRow">
+  <button data-eng="auto"><span>🪄</span>Авто</button>
+  <button data-eng="phone"><span>📱</span>Телефон</button>
+  <button data-eng="gtrans"><span>🌐</span>Google</button>
+  <button data-eng="gemini"><span>✨</span>Gemini</button>
+ </div>
+ <p class="mini" id="engNote"></p>
+
+ <div class="box2" id="phoneBox">
+  <label for="pvoice">Голос телефона</label>
+  <select id="pvoice"></select>
+  <div class="row">
+   <button class="sec" id="pvoiceRefresh">🔄 Обновить</button>
+   <button class="sec" id="pvoiceTest">▶ Проверить</button>
+  </div>
+  <p class="mini" id="pvoiceNote"></p>
+  <details>
+   <summary>Как установить польский голос</summary>
+   <p><b>Android:</b></p>
+   <ol>
+    <li>Настройки → Система → Языки и ввод → Синтез речи.</li>
+    <li>Открой «Google TTS» (или «Синтез речи Google»).</li>
+    <li>«Установить голосовые данные» → <b>Polski</b>.</li>
+    <li>Вернись сюда и нажми «Обновить».</li>
+   </ol>
+   <p><b>iPhone:</b> Настройки → Универсальный доступ → Озвучка содержимого → Голоса → Польский → скачай «Zosia» (улучшенное качество).</p>
+   <p>На Samsung путь может быть: Настройки → Общие настройки → Язык и ввод → Синтез речи.</p>
+   <p><a href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Google TTS в Play Market</a></p>
+  </details>
+ </div>
+
+ <div class="box2" id="gtBox">
+  <p class="mini"><b>🌐 Голос Google</b> — бесплатный, без ключа и без лимитов, польский звучит естественно. Нужен интернет. Это неофициальный бесплатный адрес Google, поэтому при сбое приложение само переключится на телефон.</p>
+  <button class="sec" id="gtTest">▶ Проверить голос Google</button>
+  <p class="mini" id="gtNote"></p>
+ </div>
+
+ <div class="box2" id="gemBox">
+  <label for="gv">Голос Gemini</label>
+  <select id="gv"></select>
+  <div class="row">
+   <button class="sec" id="gvLoad">⬇ Польские голоса</button>
+   <button class="sec" id="vtest">▶ Проверить</button>
+  </div>
+  <label for="vm">Модель голоса</label>
+  <input type="text" id="vm" placeholder="gemini-3.8-flash-tts" spellcheck="false">
+  <p class="mini">Совет: <b>gemini-3.8-flash-lite-tts</b> быстрее и экономнее. Озвучка задания кэшируется: один запрос на задание, повторное чтение — 0 запросов.</p>
+  <p class="mini" id="gvNote"></p>
+  <p class="mini" id="gstat"></p>
+  <p class="mini">У бесплатного ключа Gemini есть дневной лимит. Голос телефона и голос Google лимит не тратят.</p>
+ </div>
+
+ <label>Сколько слов показывать крупно</label>
  <div class="row" id="grpRow"></div>
+
  <label for="tm">Модель, которая решает задания</label>
- <input type="text" id="tm">
- <label for="vm">Модель голоса</label>
- <input type="text" id="vm">
+ <input type="text" id="tm" placeholder="gemini-3.8-flash" spellcheck="false">
+ <p class="mini">Можно несколько через запятую: если первая перегружена, попробует следующую.</p>
+
+ <label>Надёжность</label>
+ <div class="tgl">
+  <label class="tg"><input type="checkbox" id="norm"><span>Читать числа и формулы словами (2x + 3 = 7 → «dwa iks plus trzy równa się siedem»)</span></label>
+  <label class="tg"><input type="checkbox" id="resume"><span>Продолжать после блокировки экрана</span></label>
+  <label class="tg"><input type="checkbox" id="autofb"><span>Автоматически менять голос, если он не работает</span></label>
+  <label class="tg"><input type="checkbox" id="cont"><span>Читать следующее задание подряд</span></label>
+ </div>
+
+ <button class="big" id="diag">🩺 Проверить всё</button>
+ <div id="diagOut"></div>
+
+ <label>Кэш озвучки</label>
+ <div class="row">
+  <button class="sec" id="cacheInfo">💾 Размер кэша</button>
+  <button class="sec" id="cacheClear">Очистить</button>
+ </div>
+ <p class="mini" id="cacheNote"></p>
+ <p class="mini" id="ver"></p>
 </section>
 
 <section id="les" class="scr">
@@ -106,6 +208,8 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
  <button class="back" id="camBack">← Назад</button>
  <h2>Фото задания</h2>
  <p class="mut">Если задание не влезло в кадр, сделай ещё фото.</p>
+ <label for="ctopic">Тема работы (необязательно)</label>
+ <textarea id="ctopic" rows="2" maxlength="300" placeholder="Например: контрольная по теме «Квадратные уравнения», вариант 2"></textarea>
  <div id="thumbs"></div>
  <div class="row"><button class="sec" id="more">📷 Ещё фото</button><button class="sec" id="gal">🖼️ Из галереи</button></div>
  <button id="done" class="big" disabled>Готово</button>
@@ -116,12 +220,14 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
  <h2 id="thmsg">ИИ решает задание…</h2>
  <p class="mut" id="thsub">Обычно это 10–30 секунд</p>
  <div class="row" id="therr" hidden><button class="sec" id="retry">Повторить</button><button class="sec" id="thset">⚙️ Настройки</button><button class="sec" id="thback">К фото</button></div>
+ <button class="back" id="thcancel">Отмена</button>
 </section>
 
 <section id="rd" class="scr">
  <div class="bar">
   <button class="chip" id="rback">←</button>
   <div class="t" id="rtitle"></div>
+  <button class="chip" id="engBtn" title="Сменить голос">📱</button>
   <button class="chip" id="spm">−</button><button class="chip" id="spv">1×</button><button class="chip" id="spp">+</button>
   <button class="chip" id="hq">?</button>
  </div>
@@ -138,23 +244,27 @@ label{font-size:13px;color:var(--mut);margin-bottom:-6px}
   <p>👉 Свайп вправо: вперёд на 5 слов</p>
   <p>👆👆 2 касания: следующее задание</p>
   <p>👆👆👆 3 касания: предыдущее задание</p>
-  <p>5 касаний: решить всё заново</p>
+  <p>👆×5: решить всё заново (спросит подтверждение)</p>
+  <p>Кнопка 📱/🌐/✨ сверху: сменить голос</p>
   <button class="big" id="hclose">Понятно</button>
  </div>
 </section>
 </div>
 
 <div class="dlg" id="dlg"><div class="box">
- <h2 id="dlgT"></h2><p class="mut">Это действие нельзя отменить.</p>
+ <h2 id="dlgT"></h2><p class="mut" id="dlgS">Это действие нельзя отменить.</p>
  <div class="row"><button class="sec" id="dno">Отмена</button><button class="sec red" id="dyes">Удалить</button></div>
 </div></div>
+<div id="toast"></div>
 <input id="f1" type="file" accept="image/*" capture="environment" hidden>
 <input id="f2" type="file" accept="image/*" multiple hidden>
 
 <script>
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const KEY = "lekcje-v2";
+const KEY = "lekcje-v3";
+const OLDKEY = "lekcje-v2";
+const VER = "4.2";
 
 // ===== Настройки и уроки =====
 const DEFS = [
@@ -165,20 +275,170 @@ const DEFS = [
  ["Historia","🏛️","pl","Odpowiadaj krótko i rzeczowo: najważniejsze daty, nazwiska, pojęcia i przyczyny. 1–3 zdania na pytanie, proste słownictwo na poziomie B1, bez rozwlekania."],
  ["Fizyka","⚛️","pl","Podawaj tylko rozwiązanie: dane, wzór, podstawienie liczb, wynik z jednostką, krok po kroku, bez wyjaśnień i opisów. Pokaż tylko niezbędne kroki, bez zbędnych przekształceń. Wzory zapisuj prosto, w jednej linii."]
 ];
-const VOICES = ["Kore:Firm","Zephyr:Bright","Puck:Upbeat","Charon:Informative","Leda:Youthful","Aoede:Breezy","Callirrhoe:Easy-going","Achernar:Soft","Sulafat:Warm","Vindemiatrix:Gentle","Gacrux:Mature","Despina:Smooth","Erinome:Clear","Iapetus:Clear","Orus:Firm","Schedar:Even","Achird:Friendly","Algieba:Smooth"];
+const VOICES = ["Kore","Zephyr","Puck","Charon","Leda","Aoede","Callirrhoe","Achernar","Sulafat","Vindemiatrix","Gacrux","Despina","Erinome","Iapetus","Orus","Schedar","Achird","Algieba","Fenrir","Autonoe","Enceladus","Umbriel","Algenib","Rasalgethi","Laomedeia","Alnilam","Pulcherrima","Zubenelgenubi","Sadachbia","Sadaltager"];
 const SP = [0.5, 0.75, 1, 1.25, 1.5, 2];
-const S = { key: "", tm: "gemini-3.6-flash", vm: "gemini-3.8-flash-tts", gv: "Kore", mode: "g", grp: 3, speed: 1, lessons: [] };
+const S = {
+  key: "", tm: "gemini-3.8-flash", vm: "gemini-3.8-flash-tts", gv: "Kore",
+  eng: "auto", grp: 3, speed: 1, lessons: [], pvoice: "",
+  norm: true, resume: true, autofb: true, cont: false,
+  stats: { date: "", tts: 0, solve: 0 }, last: null
+};
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
-  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
-  if (S.tm === "gemini-3.8-flash") S.tm = "gemini-3.6-flash";
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  if (!o) { try { o = JSON.parse(localStorage.getItem(OLDKEY) || "null"); } catch (e) {} }
+  if (o) {
+    if (o.eng === undefined) o.eng = o.mode === "p" ? "phone" : "auto";
+    if (o.tm === "gemini-3.6-flash") o.tm = "gemini-3.8-flash";
+    if (o.grp < 2) o.grp = 3;
+    Object.assign(S, o);
+  }
+  S.lessons = (Array.isArray(S.lessons) ? S.lessons : []).filter(l => l && typeof l === "object");
+  S.lessons.forEach((l, i) => {
+    if (l.lang === "p") l.lang = "pl";
+    else if (l.lang === "e") l.lang = "en";
+    if (l.lang !== "pl" && l.lang !== "en") l.lang = "pl";
+    if (!l.id) l.id = "l" + i;
+    if (!l.name) l.name = "Урок";
+    if (!l.emoji) l.emoji = "📚";
+    if (typeof l.ins !== "string") l.ins = "";
+  });
   if (!S.lessons.length) S.lessons = DEFS.map((d, i) => ({ id: "l" + i, name: d[0], emoji: d[1], lang: d[2], ins: d[3] }));
+  if (!S.lessons.some(l => l.lang === "pl")) S.lessons[0].lang = "pl";
 }
-let cur = null, photos = [], tasks = [], ti = 0, wi = 0, words = [];
-let playing = false, held = false, tok = 0, wl = null, warned = false;
+let cur = null, photos = [], photoTopic = "", tasks = [], ti = 0, wi = 0, words = [], flatText = "";
+let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null;
+let provider = "phone", piecesProvider = "", pieces = [], pi = 0, hint = null, lastKind = "";
+const down = {};
+const urlCache = new Map();
+let pendingPhotos = null;
+let dlgYes = null;
 
 function show(id) { document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id)); }
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.dataset.go === "home") drawHome(); show(b.dataset.go); });
+function toast(t, ms = 3200) {
+  const el = $("#toast"); el.textContent = t; el.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), ms);
+}
+function dialog(title, sub, yes, fn, danger = true) {
+  $("#dlgT").textContent = title; $("#dlgS").textContent = sub;
+  $("#dyes").textContent = yes; $("#dyes").classList.toggle("red", danger); $("#dyes").classList.toggle("sel", !danger);
+  dlgYes = fn; $("#dlg").classList.add("on");
+}
+$("#dno").onclick = () => { dlgYes = null; $("#dlg").classList.remove("on"); };
+$("#dyes").onclick = () => { const f = dlgYes; dlgYes = null; $("#dlg").classList.remove("on"); if (f) f(); };
+
+// ===== IndexedDB: кэш звука и нерешённые фото =====
+let dbp = null;
+function db() {
+  if (dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    let r; try { r = indexedDB.open("lekcje", 1); } catch (e) { rej(e); return; }
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains("audio")) d.createObjectStore("audio");
+      if (!d.objectStoreNames.contains("misc")) d.createObjectStore("misc");
+    };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function idbGet(store, key) {
+  try {
+    const d = await db();
+    return await new Promise((res, rej) => {
+      const q = d.transaction(store, "readonly").objectStore(store).get(key);
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    });
+  } catch (e) { return null; }
+}
+async function idbPut(store, key, val) {
+  try {
+    const d = await db();
+    await new Promise((res, rej) => {
+      const q = d.transaction(store, "readwrite").objectStore(store).put(val, key);
+      q.onsuccess = () => res(); q.onerror = () => rej(q.error);
+    });
+  } catch (e) {}
+}
+async function idbDel(store, key) {
+  try {
+    const d = await db();
+    await new Promise((res, rej) => {
+      const q = d.transaction(store, "readwrite").objectStore(store).delete(key);
+      q.onsuccess = () => res(); q.onerror = () => rej(q.error);
+    });
+  } catch (e) {}
+}
+async function cacheStats() {
+  try {
+    const d = await db();
+    return await new Promise((res) => {
+      let n = 0, b = 0;
+      const q = d.transaction("audio", "readonly").objectStore("audio").openCursor();
+      q.onsuccess = () => {
+        const c = q.result;
+        if (c) { n++; b += (c.value && c.value.blob && c.value.blob.size) || 0; c.continue(); }
+        else res({ n, b });
+      };
+      q.onerror = () => res({ n, b });
+    });
+  } catch (e) { return { n: 0, b: 0 }; }
+}
+async function cacheClear() {
+  urlCache.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+  urlCache.clear();
+  try {
+    const d = await db();
+    await new Promise((res) => {
+      const q = d.transaction("audio", "readwrite").objectStore("audio").clear();
+      q.onsuccess = () => res(); q.onerror = () => res();
+    });
+  } catch (e) {}
+}
+let pruning = false;
+async function pruneAudio() {
+  if (pruning) return;
+  pruning = true;
+  try {
+    const d = await db();
+    const items = await new Promise((res, rej) => {
+      const arr = [];
+      const q = d.transaction("audio", "readonly").objectStore("audio").openCursor();
+      q.onsuccess = () => {
+        const c = q.result;
+        if (!c) return res(arr);
+        arr.push({ key: c.key, ts: (c.value && c.value.ts) || 0, size: (c.value && c.value.size) || 0 });
+        c.continue();
+      };
+      q.onerror = () => rej(q.error);
+    });
+    let total = items.reduce((n, x) => n + x.size, 0);
+    if (items.length <= 300 && total <= 80 * 1048576) return;
+    items.sort((a, b) => a.ts - b.ts);
+    const del = [];
+    for (const it of items) {
+      if (items.length - del.length <= 250 && total <= 60 * 1048576) break;
+      del.push(it.key); total -= it.size;
+    }
+    if (del.length) await new Promise((res) => {
+      const tx = d.transaction("audio", "readwrite");
+      const st = tx.objectStore("audio");
+      del.forEach(k => st.delete(k));
+      tx.oncomplete = () => res(); tx.onerror = () => res();
+    });
+  } catch (e) {} finally { pruning = false; }
+}
+function hash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36) + "-" + s.length.toString(36);
+}
+function urlFor(key, blob) {
+  if (urlCache.has(key)) return urlCache.get(key);
+  const u = URL.createObjectURL(blob); urlCache.set(key, u); return u;
+}
 
 // ===== Главная и урок =====
 function drawHome() {
@@ -193,55 +453,300 @@ function drawHome() {
   const p = document.createElement("span"); p.textContent = "＋"; a.append(p, "Новый урок");
   a.onclick = () => { const l = { id: "l" + Date.now(), name: "Новый урок", emoji: "📚", lang: "pl", ins: DEFS[0][3] }; S.lessons.push(l); save(); openLesson(l); $("#lname").select(); };
   g.append(a);
+  drawResume();
 }
-function openLesson(l) { cur = l; $("#lname").value = l.name; $("#lins").value = l.ins; drawLang(); show("les"); }
+function drawResume() {
+  const box = $("#resumeBox"); box.textContent = "";
+  if (S.last && Array.isArray(S.last.tasks) && S.last.tasks.length && Date.now() - (S.last.at || 0) < 12 * 3600e3) {
+    const d = document.createElement("div"); d.className = "rcard";
+    const e = document.createElement("div"); e.className = "e"; e.textContent = "▶";
+    const t = document.createElement("div"); t.style.flex = "1";
+    const b = document.createElement("b"); b.textContent = "Продолжить: " + (S.last.name || "урок");
+    const s = document.createElement("small");
+    s.textContent = "задание " + ((S.last.ti || 0) + 1) + "/" + S.last.tasks.length + " · " + fmtAgo(S.last.at);
+    t.append(b, s); d.append(e, t);
+    d.onclick = resumeLast; box.append(d);
+  }
+  if (pendingPhotos && pendingPhotos.blobs && pendingPhotos.blobs.length) {
+    const d = document.createElement("div"); d.className = "rcard";
+    const e = document.createElement("div"); e.className = "e"; e.textContent = "📷";
+    const t = document.createElement("div"); t.style.flex = "1";
+    const b = document.createElement("b"); b.textContent = "Нерешённое фото (" + pendingPhotos.blobs.length + ")";
+    const s = document.createElement("small");
+    s.textContent = pendingPhotos.topic ? "Тема: " + pendingPhotos.topic : "нажми, чтобы продолжить";
+    t.append(b, s); d.append(e, t);
+    d.onclick = () => {
+      const l = S.lessons.find(x => x.id === pendingPhotos.lessonId) || S.lessons[0];
+      photoTopic = pendingPhotos.topic || "";
+      const te = $("#ctopic"); if (te) te.value = photoTopic;
+      cur = l; photos = pendingPhotos.blobs.slice(); openLesson(l); drawThumbs(); show("cam");
+    };
+    box.append(d);
+  }
+}
+function fmtAgo(t) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return "только что";
+  if (m < 60) return m + " мин назад";
+  return Math.round(m / 60) + " ч назад";
+}
+function resumeLast() {
+  const L = S.last; if (!L) return;
+  cur = S.lessons.find(l => l.id === L.lessonId) || { id: L.lessonId || "tmp", name: L.name || "Урок", emoji: "📚", lang: L.lang || "pl", ins: "" };
+  tasks = L.tasks.slice(); ti = Math.max(0, Math.min(L.ti || 0, tasks.length - 1));
+  show("rd"); loadTask(ti);
+  wi = Math.max(0, Math.min(L.wi || 0, words.length)); mark();
+  state(); saveLast();
+}
+function openLesson(l) { cur = l; $("#lname").value = l.name; $("#lins").value = l.ins; drawLang(); show("les"); drawSet(); }
 function drawLang() { $("#lpl").classList.toggle("sel", cur.lang !== "en"); $("#len").classList.toggle("sel", cur.lang === "en"); }
 $("#lname").oninput = e => { cur.name = e.target.value || "Урок"; save(); };
 $("#lins").oninput = e => { cur.ins = e.target.value; save(); };
-$("#lpl").onclick = () => { cur.lang = "pl"; save(); drawLang(); };
-$("#len").onclick = () => { cur.lang = "en"; save(); drawLang(); };
-$("#trash").onclick = () => { $("#dlgT").textContent = "Удалить урок «" + cur.name + "»?"; $("#dlg").classList.add("on"); };
-$("#dno").onclick = () => $("#dlg").classList.remove("on");
-$("#dyes").onclick = () => { S.lessons = S.lessons.filter(l => l !== cur); save(); $("#dlg").classList.remove("on"); drawHome(); show("home"); };
+$("#lpl").onclick = () => { cur.lang = "pl"; save(); drawLang(); drawSet(); };
+$("#len").onclick = () => { cur.lang = "en"; save(); drawLang(); drawSet(); };
+$("#trash").onclick = () => dialog("Удалить урок «" + cur.name + "»?", "Это действие нельзя отменить.", "Удалить", () => {
+  S.lessons = S.lessons.filter(l => l !== cur); save(); drawHome(); show("home");
+});
+$("#thcancel").onclick = () => { if (genAbort) { try { genAbort.abort(); } catch (e) {} } show("cam"); };
 
-// ===== Настройки =====
-const vsel = $("#gv");
-VOICES.forEach(v => { const [n, d] = v.split(":"); const o = document.createElement("option"); o.value = n; o.textContent = n + " — " + d; vsel.append(o); });
-function drawSet() {
-  $("#key").value = S.key; $("#tm").value = S.tm; $("#vm").value = S.vm; vsel.value = S.gv;
-  $("#mg").classList.toggle("sel", S.mode === "g"); $("#mp").classList.toggle("sel", S.mode === "p");
-  const r = $("#grpRow"); r.textContent = "";
-  [1, 2, 3, 4].forEach(n => { const b = document.createElement("button"); b.className = "sec" + (n === S.grp ? " sel" : ""); b.textContent = n; b.onclick = () => { S.grp = n; save(); drawSet(); }; r.append(b); });
+// ===== Голоса =====
+let allVoices = [];
+const normLang = s => String(s || "").toLowerCase().replace("_", "-");
+const vid = v => v.voiceURI || (v.name + "|" + v.lang);
+function refreshVoices() {
+  try { allVoices = (window.speechSynthesis && speechSynthesis.getVoices()) || []; } catch (e) { allVoices = []; }
+  drawPhoneVoices();
 }
-$("#key").oninput = e => { S.key = e.target.value.trim(); save(); };
-$("#tm").oninput = e => { S.tm = e.target.value.trim(); save(); };
-$("#vm").oninput = e => { S.vm = e.target.value.trim(); save(); };
-vsel.onchange = () => { S.gv = vsel.value; save(); testVoice(); };
-$("#mg").onclick = () => { S.mode = "g"; save(); drawSet(); };
-$("#mp").onclick = () => { S.mode = "p"; save(); drawSet(); };
-$("#gear").onclick = () => { drawSet(); show("set"); };
-$("#nokey").onclick = () => { drawSet(); show("set"); };
-$("#vtest").onclick = testVoice;
-async function testVoice() {
-  unlock(); stopAudio(); const t = "Cześć! Tak brzmi wybrany głos. Dwa plus dwa równa się cztery.";
-  $("#vnote").textContent = "Загружаю голос…";
-  try { if (useG()) await playUrl(await getAudio(t)); else await speakPhone(t, "pl"); $("#vnote").textContent = ""; }
-  catch (e) { $("#vnote").textContent = "Не получилось: " + (e.message || "ошибка").slice(0, 140); }
+if ("speechSynthesis" in window) {
+  speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", refreshVoices);
+  speechSynthesis.onvoiceschanged = refreshVoices;
+  setTimeout(refreshVoices, 300); setTimeout(refreshVoices, 1500);
 }
-
-// ===== Фото =====
-function drawThumbs() {
-  const t = $("#thumbs"); t.textContent = "";
-  photos.forEach((p, i) => {
-    const d = document.createElement("div"); d.className = "th";
-    const im = document.createElement("img"); im.src = URL.createObjectURL(p);
-    const x = document.createElement("button"); x.textContent = "✕";
-    x.onclick = () => { photos.splice(i, 1); drawThumbs(); };
-    d.append(im, x); t.append(d);
+function voiceScore(v, lang) {
+  const l = normLang(v.lang);
+  let s = 0;
+  if (l === lang + "-" + (lang === "pl" ? "pl" : "us")) s += 4;
+  if (l.startsWith(lang + "-")) s += 2;
+  if (/enhanced|premium|neural|natural|wavenet|studio|siri/i.test(v.name)) s += 5;
+  if (!v.localService) s += 2;
+  if (!v.localService && navigator.onLine === false) s -= 8;
+  if (/google/i.test(v.name)) s += 2;
+  if (/compact|espeak|pico|fallback|robot/i.test(v.name)) s -= 5;
+  return s;
+}
+function voicesFor(lang) { return allVoices.filter(v => normLang(v.lang).startsWith(lang)); }
+function phoneVoiceFor(lang) {
+  const list = voicesFor(lang); if (!list.length) return null;
+  if (S.pvoice) { const f = list.find(v => vid(v) === S.pvoice); if (f) return f; }
+  return list.slice().sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang))[0];
+}
+function drawPhoneVoices() {
+  const sel = $("#pvoice"); if (!sel) return;
+  const lang = (cur && cur.lang) || "pl";
+  const list = voicesFor(lang);
+  sel.textContent = "";
+  const auto = document.createElement("option"); auto.value = ""; auto.textContent = "Авто — лучший установленный"; sel.append(auto);
+  list.forEach(v => {
+    const o = document.createElement("option"); o.value = vid(v);
+    o.textContent = v.name + " · " + v.lang + (!v.localService ? " · онлайн" : "");
+    sel.append(o);
   });
-  $("#more").textContent = photos.length ? "📷 Ещё фото" : "📷 Сделать фото";
-  $("#done").disabled = !photos.length;
+  sel.value = list.some(v => vid(v) === S.pvoice) ? S.pvoice : "";
+  const note = $("#pvoiceNote");
+  if (note) {
+    const langName = lang === "en" ? "английского" : "польского";
+    if (allVoices.length === 0) note.textContent = "Загружаю список голосов…";
+    else if (!list.length) note.innerHTML = "❌ Голоса для " + langName + " языка в телефоне нет. Установи его (инструкция ниже) или выбери <b>Google</b>/<b>Gemini</b>. Пока голоса нет, «Телефон» будет молчать.";
+    else {
+      const v = phoneVoiceFor(lang);
+      note.innerHTML = "✅ Найден: <b>" + esc(v.name) + "</b> (" + esc(v.lang) + (v.localService ? ", офлайн" : ", нужен интернет") + "). Всего голосов для этого языка: " + list.length + ".";
+    }
+  }
 }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+// ===== Провайдеры озвучки =====
+const hasKey = () => !!S.key;
+const online = () => navigator.onLine !== false;
+const PLABEL = { phone: "голос телефона", gtrans: "голос Google", gemini: "голос Gemini" };
+const PICON = { phone: "📱", gtrans: "🌐", gemini: "✨" };
+function avail(p, lang) {
+  if (p === "gemini") return hasKey();
+  if (p === "gtrans") return online();
+  if (p === "phone") return !!phoneVoiceFor(lang);
+  return false;
+}
+function isDown(p) { return (down[p] || 0) > Date.now(); }
+function markDown(p, ms) { down[p] = Date.now() + ms; }
+function primaryProvider() {
+  const lang = (cur && cur.lang) || "pl";
+  if (S.eng !== "auto") return S.eng;
+  if (phoneVoiceFor(lang)) return "phone";
+  if (online()) return "gtrans";
+  if (hasKey()) return "gemini";
+  return "phone";
+}
+function chain() {
+  const lang = (cur && cur.lang) || "pl";
+  const p = primaryProvider();
+  const order = [p, ...["gtrans", "phone", "gemini"].filter(x => x !== p)];
+  const out = order.filter(x => avail(x, lang) && !isDown(x));
+  return out.length ? out : [p];
+}
+function reason(e) {
+  if (!e) return "ошибка";
+  if (e.code === "quota") return "лимит закончился";
+  if (e.code === "net") return "нет интернета";
+  if (e.code === "timeout") return "слишком долго";
+  if (e.code === "voice") return "голос не отвечает";
+  if (e.code === "audio") return "звук не загрузился";
+  if (e.status === 429) return "лимит запросов";
+  if (e.status === 403) return "нет доступа";
+  if (e.status === 400) return "ошибка запроса";
+  return (e.message || "ошибка").slice(0, 60);
+}
+
+// ===== Текст для озвучки =====
+function cleanText(t) {
+  return String(t || "")
+    .replace(/\r/g, "")
+    .replace(/```([\s\S]*?)```/g, "$1")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/\*\*/g, " ")
+    .replace(/`/g, "")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^[•·]\s*/gm, "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}]/gu, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+function flattenLines(t) {
+  const lines = t.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  let out = "";
+  for (const l of lines) {
+    if (!out) out = l;
+    else if (/[.!?…:;]$/.test(out)) out += " " + l;
+    else out += ". " + l;
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
+function sentenceSplit(t) {
+  const out = []; let start = 0;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === "." || c === "!" || c === "?" || c === "…") {
+      let j = i + 1;
+      while (j < t.length && /["»”)\]]/.test(t[j])) j++;
+      const rest = t.slice(j);
+      const m = rest.match(/^\s+(\S)/);
+      if (j >= t.length || (m && /[A-ZĄĆĘŁŃÓŚŹŻ0-9"«„(]/.test(m[1]))) {
+        const s = t.slice(start, j).trim();
+        if (s) out.push(s);
+        start = j;
+      }
+    }
+  }
+  const tail = t.slice(start).trim(); if (tail) out.push(tail);
+  return out.length ? out : [t];
+}
+function splitSpeech(t, max) {
+  const raw = sentenceSplit(t);
+  const out = [];
+  for (let s of raw) {
+    s = s.trim(); if (!s) continue;
+    while (s.length > max) {
+      let cut = -1;
+      for (const sep of [", ", "; ", ": ", " "]) {
+        const i = s.lastIndexOf(sep, max);
+        if (i > max * 0.4) { cut = i + (sep === " " ? 0 : sep.length - 1); break; }
+      }
+      if (cut < 0) cut = max;
+      out.push(s.slice(0, cut + 1).trim());
+      s = s.slice(cut + 1).trim();
+    }
+    if (s) out.push(s);
+  }
+  return out.length ? out : [t];
+}
+function isMathLesson() { return /matem|fizyk|chem/i.test((cur && cur.name) || ""); }
+function speakable(t, lang) {
+  let s = String(t);
+  if (!S.norm) return s;
+  if (lang === "en") {
+    s = s.replace(/\s*=\s*/g, " equals ").replace(/\s*\+\s*/g, " plus ").replace(/\s*[×*·]\s*/g, " times ")
+      .replace(/\s*÷\s*/g, " divided by ").replace(/\s*\/\s*/g, " divided by ").replace(/\s*%\s*/g, " percent ")
+      .replace(/\s*≈\s*/g, " approximately ").replace(/\^2\b/g, " squared ").replace(/\^3\b/g, " cubed ")
+      .replace(/\s*°\s*/g, " degrees ").replace(/(\d),(\d)/g, "$1 point $2");
+  } else {
+    s = s.replace(/\s*=\s*/g, " równa się ").replace(/\s*\+\s*/g, " plus ").replace(/\s*[×*·]\s*/g, " razy ")
+      .replace(/\s*÷\s*/g, " dzielone przez ").replace(/\s*\/\s*/g, " przez ").replace(/\s*%\s*/g, " procent ")
+      .replace(/\s*≈\s*/g, " w przybliżeniu ").replace(/\s*≤\s*/g, " mniejsze lub równe ")
+      .replace(/\s*≥\s*/g, " większe lub równe ").replace(/\s*≠\s*/g, " nie równa się ")
+      .replace(/\^2\b/g, " do kwadratu ").replace(/\^3\b/g, " do sześcianu ").replace(/\^(\d+)/g, " do potęgi $1 ")
+      .replace(/\s*√\s*/g, " pierwiastek z ").replace(/\s*°\s*/g, " stopni ")
+      .replace(/(\d),(\d)/g, "$1 przecinek $2")
+      .replace(/\bnp\./g, "na przykład").replace(/\bitd\./g, "i tak dalej").replace(/\bitp\./g, "i tym podobne")
+      .replace(/\btzn\./g, "to znaczy").replace(/\bm\.in\./g, "między innymi");
+    if (isMathLesson()) {
+      s = s.replace(/(\d)\s*-\s*(\d)/g, "$1 minus $2")
+        .replace(/(\d)\s*([a-zA-Z])\b/g, "$1 $2")
+        .replace(/\b([a-zA-Z])\s*(\d)\b/g, "$1 $2")
+        .replace(/\b([a-zA-Z])\s*=\s*(\d)/g, "$1 równa się $2");
+    }
+  }
+  return s.replace(/\s+/g, " ").trim();
+}
+
+// ===== Gemini API =====
+class ApiError extends Error {
+  constructor(msg, status, code) { super(msg); this.status = status || 0; this.code = code || ""; }
+}
+async function gem(model, body, opt) {
+  opt = opt || {};
+  const ac = new AbortController();
+  const ext = opt.signal;
+  const onAbort = () => { try { ac.abort(); } catch (e) {} };
+  if (ext) ext.addEventListener("abort", onAbort, { once: true });
+  const timer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, opt.timeout || 60000);
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.key },
+      body: JSON.stringify(body), signal: ac.signal
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = (j.error && j.error.message) || ("HTTP " + r.status);
+      const code = r.status === 429 ? "quota" : (r.status === 403 || r.status === 401) ? "auth" : "";
+      throw new ApiError(msg, r.status, code);
+    }
+    return j;
+  } catch (e) {
+    if (e && e.name === "AbortError") throw new ApiError("Время ожидания истекло", 0, ext && ext.aborted ? "cancel" : "timeout");
+    if (e instanceof ApiError) throw e;
+    throw new ApiError("Нет связи с Gemini", 0, "net");
+  } finally {
+    clearTimeout(timer);
+    if (ext) ext.removeEventListener("abort", onAbort);
+  }
+}
+function pacificDate() {
+  try { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
+  catch (e) { return new Date().toISOString().slice(0, 10); }
+}
+function drawGstat() {
+  const g = $("#gstat");
+  if (!g) return;
+  if (!S.stats || S.stats.date !== pacificDate()) g.textContent = "Сегодня запросов голоса Gemini: 0 · решений: 0";
+  else g.textContent = "Сегодня запросов голоса Gemini: " + (S.stats.tts || 0) + " · решений: " + (S.stats.solve || 0);
+}
+function bump(kind) {
+  const d = pacificDate();
+  if (!S.stats || S.stats.date !== d) S.stats = { date: d, tts: 0, solve: 0 };
+  S.stats[kind] = (S.stats[kind] || 0) + 1; save();
+  drawGstat();
+}
+
+// ===== Обрезка фото =====
 async function shrink(file) {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
@@ -249,163 +754,613 @@ async function shrink(file) {
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   return new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
 }
-async function onFiles(e) { for (const f of e.target.files) { try { photos.push(await shrink(f)); } catch (x) {} } e.target.value = ""; drawThumbs(); }
+function b64(blob) { return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(blob); }); }
+function drawThumbs() {
+  const t = $("#thumbs"); t.textContent = "";
+  photos.forEach((p, i) => {
+    const d = document.createElement("div"); d.className = "th";
+    const im = document.createElement("img"); im.src = URL.createObjectURL(p);
+    const x = document.createElement("button"); x.textContent = "✕";
+    x.onclick = () => { photos.splice(i, 1); drawThumbs(); savePhotos(); };
+    d.append(im, x); t.append(d);
+  });
+  $("#more").textContent = photos.length ? "📷 Ещё фото" : "📷 Сделать фото";
+  $("#done").disabled = !photos.length;
+}
+async function savePhotos() {
+  const take = photos.length ? { blobs: photos.slice(), lessonId: cur ? cur.id : "", topic: photoTopic } : null;
+  if (take) await idbPut("misc", "photos", take);
+  else await idbDel("misc", "photos");
+  pendingPhotos = take;
+  if ($("#home").classList.contains("on")) drawResume();
+}
+async function onFiles(e) {
+  for (const f of e.target.files) { try { photos.push(await shrink(f)); } catch (x) {} }
+  e.target.value = ""; drawThumbs(); savePhotos();
+}
 $("#f1").onchange = onFiles; $("#f2").onchange = onFiles;
-$("#shoot").onclick = () => { photos = []; drawThumbs(); show("cam"); $("#f1").click(); };
+$("#shoot").onclick = () => {
+  photos = []; photoTopic = ""; $("#ctopic").value = "";
+  drawThumbs(); savePhotos(); show("cam"); $("#f1").click();
+};
 $("#more").onclick = () => $("#f1").click();
 $("#gal").onclick = () => $("#f2").click();
-$("#camBack").onclick = () => show("les");
+$("#camBack").onclick = () => { savePhotos(); show("les"); };
 $("#done").onclick = () => generate();
-const b64 = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(blob); });
+$("#ctopic").oninput = e => { photoTopic = e.target.value; };
+$("#ctopic").onblur = () => { if (photos.length) savePhotos(); };
 
-// ===== Gemini: задания =====
-async function gem(model, body) {
-  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-    method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.key }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error((j.error && j.error.message) || "HTTP " + r.status); e.status = r.status; throw e; }
-  return j;
-}
-// Если модель перегружена (503/429), пробуем ещё раз, потом запасную модель
-async function gemRetry(models, body) {
-  let err;
-  for (const m of models) for (let i = 0; i < 3; i++) {
-    try { return await gem(m, body); }
-    catch (e) {
-      err = e; if (e.status !== 503 && e.status !== 429) break;
-      $("#thsub").textContent = "Gemini перегружен, пробую ещё раз…"; await sleep(2500 * (i + 1));
-    }
-  }
-  throw err;
+// ===== Решение заданий =====
+function modelList() {
+  const list = String(S.tm || "").split(/[,;\s]+/).map(s => s.replace(/^models\//, "").trim()).filter(Boolean);
+  for (const d of ["gemini-3.8-flash", "gemini-3.6-flash"]) if (!list.includes(d)) list.push(d);
+  return [...new Set(list)].slice(0, 4);
 }
 function parseTasks(txt) {
-  const o = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
-  const a = (o.tasks || []).filter(t => t && typeof t.answer === "string" && t.answer.trim());
-  if (!a.length) throw new Error("empty");
-  return a.map((t, i) => ({ title: t.title || "Zadanie " + (i + 1), answer: t.answer.trim() }));
+  let s = String(txt || "").trim().replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+  let o = null;
+  try { o = JSON.parse(s); } catch (e) {
+    const a = s.indexOf("["), b = s.lastIndexOf("]");
+    if (a >= 0 && b > a) { try { o = JSON.parse(s.slice(a, b + 1)); } catch (_) {} }
+    if (!o) {
+      const x = s.indexOf("{"), y = s.lastIndexOf("}");
+      if (x >= 0 && y > x) { try { o = JSON.parse(s.slice(x, y + 1)); } catch (_) {} }
+    }
+  }
+  let arr = Array.isArray(o) ? o : (o && (o.tasks || o.zadania)) || null;
+  if (!arr) {
+    arr = [];
+    const blocks = s.split(/(?=(?:Zadanie|ZADANIE|Задание)\s*\d+)/).filter(Boolean);
+    for (const blk of blocks) {
+      const m = blk.match(/^(?:Zadanie|ZADANIE|Задание)\s*(\d+)\s*[.:-]?\s*([\s\S]*)$/);
+      if (m) arr.push({ title: "Zadanie " + m[1], answer: m[2] });
+    }
+  }
+  const out = [];
+  for (const t of arr || []) {
+    let a = typeof t === "string" ? t : (t && (t.answer || t.odpowiedz || t.text)) || "";
+    a = String(a).replace(/^\s*["']|["']\s*$/g, "").replace(/\*\*/g, "").trim();
+    if (!a) continue;
+    let title = (t && (t.title || t.numer)) || ("Zadanie " + (out.length + 1));
+    out.push({ title: String(title).slice(0, 80) || ("Zadanie " + (out.length + 1)), answer: a });
+    if (out.length >= 40) break;
+  }
+  if (!out.length) throw new ApiError("Не удалось разобрать ответ ИИ", 0, "parse");
+  return out;
 }
+let genAbort = null, waitOnline = false, genSeq = 0, solving = false;
 async function generate() {
-  show("think"); $("#therr").hidden = true; $("#spin").hidden = false;
-  $("#thmsg").textContent = "ИИ решает задание…"; $("#thsub").textContent = "Обычно это 10–30 секунд";
+  const myGen = ++genSeq;
+  solving = true; keepAwake();
+  if (genAbort) { try { genAbort.abort(); } catch (e) {} }
+  const ac = new AbortController(); genAbort = ac; waitOnline = false;
+  show("think"); $("#therr").hidden = true; $("#spin").hidden = false; $("#thcancel").hidden = false;
+  $("#thmsg").textContent = "ИИ решает задание…";
+  $("#thsub").textContent = "Обычно это 10–30 секунд";
   try {
-    if (!S.key) throw new Error("nokey");
+    if (!S.key) throw new ApiError("Добавь ключ Gemini", 0, "nokey");
+    if (!navigator.onLine) throw new ApiError("Нет интернета", 0, "net");
+    try { await savePhotos(); } catch (x) {}
     const prompt = "Jesteś asystentem ucznia polskiego technikum. Przedmiot: " + cur.name + ". Na zdjęciach jest zadanie (kilka zdjęć to kolejne części tego samego arkusza).\n" +
-      "Instrukcja ucznia: " + cur.ins + "\nJęzyk odpowiedzi: " + (cur.lang === "en" ? "angielski" : "polski") + ".\n" +
+      "Instrukcja ucznia: " + cur.ins + "\n" +
+      (photoTopic.trim() ? "Temat pracy podany przez ucznia: " + photoTopic.trim() + ".\n" : "") +
+      "Język odpowiedzi: " + (cur.lang === "en" ? "angielski" : "polski") + ".\n" +
       "Zasady: rozwiąż wszystkie zadania po kolei; odpowiedź ma być zwykłym tekstem do przepisania ręcznie i przeczytania na głos (bez markdown, gwiazdek, tabel, wypunktowań i emoji).\n" +
+      "Pisz krótko, pełnymi zdaniami, z poprawnymi polskimi znakami. Unikaj skrótów, których nie da się przeczytać na głos.\n" +
       'Zwróć WYŁĄCZNIE JSON bez dodatkowego tekstu: {"tasks":[{"title":"Zadanie 1","answer":"..."}]}';
     const parts = [{ text: prompt }];
     for (const p of photos) parts.push({ inlineData: { mimeType: "image/jpeg", data: await b64(p) } });
-    const j = await gemRetry([S.tm, "gemini-3.8-flash"], { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json" } });
-    tasks = parseTasks(j.candidates[0].content.parts.filter(p => !p.thought && p.text).map(p => p.text).join(""));
+    const body = { contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } };
+    let j = null, last = null;
+    const models = modelList();
+    for (const m of models) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          $("#thsub").textContent = "Модель " + m + (attempt ? " · повтор…" : "") + " · это 10–30 секунд";
+          j = await gem(m, body, { timeout: 120000, signal: ac.signal });
+          break;
+        } catch (e) {
+          last = e;
+          if (e.code === "cancel") throw e;
+          if ((e.status === 429 || e.status === 503) && attempt === 0) {
+            const wait = e.status === 429 ? 12000 : 3000;
+            $("#thsub").textContent = (e.status === 429 ? "Лимит Gemini, жду 12 секунд…" : "Сервер перегружен, пробую ещё раз…");
+            await sleep(wait);
+            continue;
+          }
+          break;
+        }
+      }
+      if (j) break;
+    }
+    if (!j) throw last || new ApiError("Не получилось", 0, "fail");
+    const txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || [])
+      .filter(p => !p.thought && p.text).map(p => p.text).join("");
+    tasks = parseTasks(txt); ti = 0; wi = 0;
+    bump("solve"); await idbDel("misc", "photos"); pendingPhotos = null; photos = [];
+    photoTopic = ""; const te = $("#ctopic"); if (te) te.value = "";
     openReader();
   } catch (e) {
-    $("#spin").hidden = true; $("#therr").hidden = false; $("#thmsg").textContent = "Не получилось";
-    $("#thsub").textContent = e.message === "nokey" ? "Добавь ключ Gemini в настройках (кнопка ⚙️ ниже)."
-      : e.status === 429 ? "Слишком много запросов. Подожди минуту и нажми «Повторить»."
-      : e.status ? "Ошибка Gemini: " + e.message.slice(0, 140) : "Попробуй ещё раз или сделай фото чётче.";
+    if (myGen !== genSeq) return;
+    if (e.code === "cancel") { show("cam"); return; }
+    $("#spin").hidden = true; $("#therr").hidden = false; $("#thcancel").hidden = true;
+    $("#thmsg").textContent = "Не получилось";
+    if (e.code === "nokey") $("#thsub").textContent = "Добавь ключ Gemini в настройках (кнопка ⚙️).";
+    else if (e.code === "net") { waitOnline = true; $("#thsub").textContent = "Нет интернета. Фото сохранены. Как только связь появится — попробую сам."; }
+    else if (e.status === 429) $("#thsub").textContent = "Лимит запросов Gemini. Подожди минуту и нажми «Повторить».";
+    else if (e.status === 400 && /api key/i.test(e.message)) $("#thsub").textContent = "Ключ Gemini неверный. Проверь его в настройках.";
+    else if (e.status === 404) $("#thsub").textContent = "Модель «" + modelList()[0] + "» недоступна. Поменяй модель в настройках.";
+    else if (e.code === "timeout") $("#thsub").textContent = "Gemini слишком долго не отвечает. Попробуй ещё раз.";
+    else $("#thsub").textContent = e.message ? String(e.message).slice(0, 160) : "Попробуй ещё раз или сделай фото чётче.";
+    try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch (x) {}
+  } finally {
+    if (myGen === genSeq) { solving = false; if (!playing) releaseWake(); }
   }
 }
-$("#retry").onclick = generate; $("#thback").onclick = () => show("cam"); $("#thset").onclick = () => { drawSet(); show("set"); };
+$("#retry").onclick = generate;
+$("#thback").onclick = () => show("cam");
+$("#thset").onclick = () => { drawSet(); show("set"); };
+window.addEventListener("online", () => {
+  if (waitOnline && $("#think").classList.contains("on")) { waitOnline = false; generate(); }
+});
 
-// ===== Звук: голос Gemini и голос телефона =====
-const au = new Audio(); let unlocked = false;
-function unlock() { if (unlocked) return; unlocked = true; au.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; au.play().catch(() => {}); }
-const useG = () => S.mode === "g" && !!S.key;
-const eff = () => S.speed * (held ? 2.5 : 1);
-const rateG = () => Math.min(3, eff());
-function stopAudio() { try { au.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
-function playUrl(url) { return new Promise((res, rej) => { au.onended = res; au.onerror = () => rej(new Error("audio")); au.src = url; au.defaultPlaybackRate = au.playbackRate = rateG(); au.play().catch(rej); }); }
-
-const cache = new Map(); let queue = Promise.resolve();
-async function ttsFetch(text) {
-  const body = { contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { voice: S.gv } } } };
-  let j; try { j = await gem(S.vm, body); } catch (e) { if (e.status !== 429) throw e; await sleep(4000); j = await gem(S.vm, body); }
-  const d = j.candidates[0].content.parts.find(p => p.inlineData).inlineData.data;
-  const bin = atob(d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([u], { type: "audio/wav" }));
+// ===== Звук =====
+const au = new Audio();
+au.playsInline = true; au.preload = "auto";
+let unlocked = false, audioDone = null;
+function unlock() {
+  if (unlocked) return; unlocked = true;
+  au.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+  au.play().catch(() => {});
 }
-function getAudio(text) {
-  const k = S.gv + "|" + S.vm + "|" + text;
-  if (!cache.has(k)) { const p = queue.then(() => ttsFetch(text)); queue = p.catch(() => {}); cache.set(k, p); p.catch(() => cache.delete(k)); }
-  return cache.get(k);
+const rateG = () => Math.min(3, Math.max(0.5, S.speed * (held ? 2 : 1)));
+const rateP = () => Math.min(2, Math.max(0.5, S.speed * (held ? 1.6 : 1)));
+function abortAudio() {
+  try { au.pause(); } catch (e) {}
+  if (audioDone) { const f = audioDone; audioDone = null; f("stale"); }
+  try { speechSynthesis.cancel(); } catch (e) {}
 }
-const vScore = v => (/natural|neural|enhanced|premium|online|google/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
-function speakPhone(text, lang) {
+function waitEvent(el, ev, ms) {
   return new Promise(res => {
-    if (!("speechSynthesis" in window)) return setTimeout(res, 500);
-    const u = new SpeechSynthesisUtterance(text); u.lang = lang === "en" ? "en-US" : "pl-PL";
-    const v = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(u.lang.slice(0, 2))).sort((a, b) => vScore(b) - vScore(a))[0];
-    if (v) u.voice = v; u.rate = Math.min(1.8, 0.9 * Math.sqrt(eff()));
-    let d = false; const f = () => { if (!d) { d = true; res(); } };
-    u.onend = f; u.onerror = f; speechSynthesis.speak(u); setTimeout(f, 3000 + text.length * 150);
+    let done = false;
+    const f = () => { if (done) return; done = true; clearTimeout(t); el.removeEventListener(ev, f); res(true); };
+    const t = setTimeout(() => { if (done) return; done = true; el.removeEventListener(ev, f); res(false); }, ms);
+    el.addEventListener(ev, f);
   });
 }
+au.addEventListener("ended", () => { if (audioDone) { const f = audioDone; audioDone = null; f("end"); } });
+au.addEventListener("error", () => { if (audioDone) { const f = audioDone; audioDone = null; f("error"); } });
 
-// ===== Читалка =====
-function openReader() { show("rd"); loadTask(0); if (!localStorage.getItem(KEY + "h")) { $("#help").classList.add("on"); try { localStorage.setItem(KEY + "h", 1); } catch (e) {} } }
-function chunk(i) { return words.slice(i, i + S.grp).join(" "); }
+// ===== Gemini TTS =====
+let tq = Promise.resolve();
+const ttsPending = new Map();
+function ttsQueued(fn) { const p = tq.then(fn); tq = p.catch(() => {}); return p; }
+function wavHeader(bytes, rate) {
+  const b = new ArrayBuffer(44); const v = new DataView(b);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + bytes, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, bytes, true);
+  return new Uint8Array(b);
+}
+function toBlob(base64, mime) {
+  const bin = atob(base64); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  if (/l16|pcm/i.test(mime || "")) {
+    const m = /rate=(\d+)/i.exec(mime || ""); const rate = m ? +m[1] : 24000;
+    const h = wavHeader(u.length, rate);
+    const all = new Uint8Array(h.length + u.length); all.set(h); all.set(u, h.length);
+    return new Blob([all], { type: "audio/wav" });
+  }
+  return new Blob([u], { type: (mime || "audio/wav").split(";")[0] });
+}
+async function ttsFetch(text, lang) {
+  const voice = { prebuiltVoiceConfig: { voiceName: S.gv } };
+  const mk = (v) => ({
+    contents: [{ role: "user", parts: [{ text, speechMetadata: { style: lang === "en" ? "clear, calm, natural" : "czytaj spokojnie, wyraźnie, po polsku" } }] }],
+    generationConfig: {
+      responseModalities: ["AUDIO"], temperature: 1,
+      speechConfig: { languageCode: lang === "en" ? "en-US" : "pl-PL", voiceConfig: v, textNormalization: "ENABLED" }
+    }
+  });
+  let j;
+  try { j = await gem(S.vm, mk(voice), { timeout: 90000 }); }
+  catch (e) {
+    if (e.status === 400) j = await gem(S.vm, mk({ voice: S.gv }), { timeout: 90000 });
+    else if (e.status === 429) { markDown("gemini", 40 * 60e3); throw new ApiError("Лимит голоса Gemini", 429, "quota"); }
+    else throw e;
+  }
+  const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+  const a = parts.map(p => p.inlineData).find(d => d && /audio/i.test(d.mimeType || ""));
+  if (!a || !a.data) throw new ApiError("Gemini не вернул звук", 0, "tts");
+  bump("tts");
+  return toBlob(a.data, a.mimeType);
+}
+function geminiAudio(text, lang) {
+  const key = "g|" + hash([S.gv, S.vm, lang, text].join("|"));
+  if (ttsPending.has(key)) return ttsPending.get(key);
+  const p = (async () => {
+    const hit = await idbGet("audio", key);
+    if (hit && hit.blob) return urlFor(key, hit.blob);
+    const blob = await ttsQueued(() => ttsFetch(text, lang));
+    await idbPut("audio", key, { blob, ts: Date.now(), size: blob.size });
+    pruneAudio();
+    return urlFor(key, blob);
+  })();
+  ttsPending.set(key, p);
+  p.catch(() => {}).finally(() => ttsPending.delete(key));
+  return p;
+}
+function gtransUrl(text, lang) {
+  return "https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=" + (lang === "en" ? "en" : "pl") + "&q=" + encodeURIComponent(text);
+}
+
+// ===== Читалка: сегменты и куски =====
+const segMemo = new Map();
+function toSegments(parts) {
+  let w = 0; const out = [];
+  for (const p of parts) {
+    const n = p.split(/\s+/).filter(Boolean).length;
+    if (!n) continue;
+    out.push({ text: p, start: w, end: w + n }); w += n;
+  }
+  if (out.length) out[out.length - 1].end = Math.max(out[out.length - 1].end, w);
+  return out;
+}
+function groupSegs(segs, max) {
+  const g = []; let cur = null;
+  for (const s of segs) {
+    const n = s.text.length + 1;
+    if (cur && cur.text.length + n > max) { g.push(cur); cur = null; }
+    if (!cur) cur = { text: s.text, start: s.start, end: s.end };
+    else { cur.text += " " + s.text; cur.end = s.end; }
+  }
+  if (cur) g.push(cur);
+  return g;
+}
+function segmentsFor(p) {
+  const k = p + "|" + ti + "|" + flatText.length;
+  if (segMemo.has(k)) return segMemo.get(k);
+  const max = p === "gtrans" ? 155 : p === "phone" ? 180 : 220;
+  let segs = toSegments(splitSpeech(flatText, max));
+  segs = groupSegs(segs, p === "gemini" ? 1700 : max);
+  segMemo.set(k, segs); return segs;
+}
+function buildPieces(p) {
+  const lang = (cur && cur.lang) || "pl";
+  const segs = segmentsFor(p);
+  if (p === "gemini") return segs.map(s => ({
+    kind: "file", start: s.start, end: s.end, text: s.text,
+    getUrl: () => geminiAudio(speakable(s.text, lang), lang)
+  }));
+  if (p === "gtrans") {
+    const out = [];
+    for (const s of segs) {
+      const spoken = speakable(s.text, lang).trim();
+      if (!spoken) continue;
+      const subs = spoken.length > 175 ? splitSpeech(spoken, 175) : [spoken];
+      const total = subs.reduce((n, x) => n + x.length, 0) || 1;
+      const span = Math.max(1, s.end - s.start);
+      let used = 0;
+      for (let i = 0; i < subs.length; i++) {
+        const sub = subs[i];
+        const from = used; used += sub.length;
+        const start = i === 0 ? s.start : Math.min(s.end - 1, s.start + Math.floor(from / total * span));
+        const end = i === subs.length - 1 ? s.end : Math.max(start + 1, Math.min(s.end, s.start + Math.ceil(used / total * span)));
+        out.push({ kind: "file", start, end, text: sub, getUrl: async () => gtransUrl(sub, lang) });
+      }
+    }
+    return out;
+  }
+  return segs.map(s => ({ kind: "speak", start: s.start, end: s.end, text: s.text, spoken: speakable(s.text, lang) }));
+}
+function pieceIndexFor(w) {
+  if (!pieces.length) return 0;
+  for (let i = 0; i < pieces.length; i++) if (w >= pieces[i].start && w < pieces[i].end) return i;
+  return pieces.length - 1;
+}
 function loadTask(i) {
-  stop(); ti = i; wi = 0; words = tasks[i].answer.split(/\s+/).filter(Boolean);
+  stop(); ti = i; wi = 0; hint = null; segMemo.clear(); mark._ws = -1;
+  flatText = flattenLines(cleanText(tasks[i].answer));
+  words = flatText.split(/\s+/).filter(Boolean);
   const t = $("#txt"); t.textContent = "";
   words.forEach(w => { const b = document.createElement("b"); b.textContent = w; t.append(b, " "); });
   $("#rtitle").textContent = (i + 1) + "/" + tasks.length + " · " + tasks[i].title;
-  mark();
-}
-function mark() {
-  const s = $("#txt").querySelectorAll("b");
-  s.forEach((b, i) => b.className = i < wi ? "d" : i < wi + S.grp ? "c" : "");
-  $("#big").textContent = wi < words.length ? chunk(wi) : "✓";
-  $("#prog i").style.width = (words.length ? wi / words.length * 100 : 0) + "%";
-  if (s[wi]) s[wi].scrollIntoView({ block: "center", behavior: "smooth" });
+  provider = primaryProvider(); piecesProvider = ""; pieces = [];
+  mark(); saveLast();
+  preparePieces();
   state();
 }
-function state() { $("#state").textContent = playing ? "читаю…" : wi >= words.length ? "задание прочитано, нажми для следующего" : "нажми, чтобы читать"; $("#spv").textContent = S.speed + "×"; }
+function preparePieces() {
+  pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
+}
+function mark() {
+  const n = words.length; if (!n) return;
+  const size = Math.max(1, S.grp);
+  let ws = Math.floor(wi / size) * size;
+  if (ws > n - size) ws = Math.max(0, n - size);
+  const all = $("#txt").querySelectorAll("b");
+  all.forEach((b, i) => b.className = i < ws ? "d" : i < ws + size ? "c" : "");
+  $("#big").textContent = wi >= n ? "✓" : words.slice(ws, ws + size).join(" ");
+  $("#prog i").style.width = (n ? Math.min(100, wi / n * 100) : 0) + "%";
+  if (mark._ws !== ws) { mark._ws = ws; if (all[ws]) all[ws].scrollIntoView({ block: "center", behavior: "smooth" }); }
+  if (Date.now() - (mark._save || 0) > 2500) { mark._save = Date.now(); saveLast(); }
+}
+function state(msg) {
+  const el = $("#state");
+  if (msg) { el.textContent = msg; return; }
+  const lab = PLABEL[provider] || provider;
+  if (playing) el.textContent = "читаю… " + lab;
+  else if (wi >= words.length) el.textContent = "прочитано · 1 касание — повторить · 2 — дальше";
+  else el.textContent = "нажми, чтобы читать · " + lab;
+  $("#spv").textContent = S.speed + "×";
+  $("#engBtn").textContent = PICON[provider] || "📱";
+}
 function flash(t) { const f = $("#flash"); f.textContent = t; f.classList.remove("f"); void f.offsetWidth; f.classList.add("f"); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
-function stop() { playing = false; tok++; stopAudio(); if (words.length) state(); }
-async function play() { unlock(); playing = true; try { wl = await navigator.wakeLock.request("screen"); } catch (e) {} loop(); }
-async function loop() {
-  if (!playing) return;
-  if (wi >= words.length) { playing = false; mark(); flash("✓ Задание готово"); return; }
-  const my = ++tok, n = Math.min(S.grp, words.length - wi), w = chunk(wi); mark();
-  try {
-    if (!useG()) throw new Error("phone");
-    for (let k = 1; k <= 2; k++) if (wi + n * k < words.length) getAudio(chunk(wi + n * k));
-    const url = await getAudio(w);
-    if (my !== tok || !playing) return;
-    await playUrl(url);
-  } catch (e) {
-    if (my !== tok || !playing) return;
-    if (e.message !== "phone" && !warned) { warned = true; flash("Голос Gemini недоступен, читаю голосом телефона"); }
-    await speakPhone(w, cur.lang);
+function saveLast() {
+  if (!tasks.length || !cur) return;
+  S.last = { lessonId: cur.id, name: cur.name, lang: cur.lang, tasks, ti, wi: Math.max(0, wi), at: Date.now() };
+  save();
+}
+
+// ===== Воспроизведение =====
+async function speakPiece(p, my) {
+  return new Promise((res, rej) => {
+    if (!("speechSynthesis" in window)) return rej(new ApiError("Нет синтеза речи", 0, "voice"));
+    const v = phoneVoiceFor((cur && cur.lang) || "pl");
+    if (!v) return rej(new ApiError("Нет голоса для этого языка", 0, "voice"));
+    const u = new SpeechSynthesisUtterance(p.spoken);
+    u.lang = (cur && cur.lang) === "en" ? "en-US" : "pl-PL";
+    u.voice = v; u.rate = rateP(); u.pitch = 1; u.volume = 1;
+    let started = false, done = false;
+    const finish = (ok, hard) => {
+      if (done) return; done = true; clearTimeout(watch);
+      if (hard) { try { speechSynthesis.cancel(); } catch (e) {} }
+      if (my !== tok) return res("stale");
+      ok ? res("end") : rej(new ApiError("Голос телефона не отвечает", 0, "voice"));
+    };
+    u.onstart = () => { started = true; };
+    u.onboundary = (e) => {
+      if (my !== tok) return;
+      if (e.name && e.name !== "word" && e.name !== "sentence") return;
+      const len = p.spoken.length || 1;
+      const r = Math.max(0, Math.min(1, (e.charIndex || 0) / len));
+      wi = Math.max(p.start, Math.min(p.end - 1, p.start + Math.floor(r * (p.end - p.start))));
+      mark();
+    };
+    u.onend = () => finish(true, false);
+    u.onerror = (e) => { if (e && /interrupted|canceled/i.test(e.error || "")) finish(true, false); else finish(false, true); };
+    const ms = 6000 + p.spoken.length * 150 / Math.max(0.5, u.rate);
+    const watch = setTimeout(() => { if (!started) finish(false, true); else finish(true, true); }, ms);
+    window._utt = u;
+    try { speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); }
+    catch (e) { finish(false, true); }
+  });
+}
+async function playUrlPiece(url, p, my, fromHint) {
+  if (my !== tok) throw new ApiError("stale", 0, "stale");
+  const meta = waitEvent(au, "loadedmetadata", 12000);
+  try { au.pause(); } catch (e) {}
+  au.src = url; au.load();
+  const ok = await meta;
+  if (my !== tok) throw new ApiError("stale", 0, "stale");
+  if (!ok) throw new ApiError("Звук не загрузился", 0, "audio");
+  const real = isFinite(au.duration) && au.duration > 0 ? au.duration : 0;
+  const est = ((p.text || "").length || 40) / 13 + 0.5;
+  p.dur = real || est; p.real = !!real;
+  if (fromHint != null && p.dur && p.end > p.start) {
+    const f = (fromHint - p.start) / (p.end - p.start);
+    if (f > 0.01) { try { au.currentTime = Math.min(p.dur - 0.08, Math.max(0, p.dur * f)); } catch (e) {} }
   }
-  if (my !== tok || !playing) return;
-  wi += n;
-  await sleep((380 * n * 0.9 + (/[.,;:?!]$/.test(w) ? 300 : 0)) / eff());
-  if (my !== tok || !playing) return;
-  loop();
+  au.playbackRate = rateG();
+  const done = new Promise(res => { audioDone = res; });
+  try { await au.play(); } catch (e) { throw new ApiError("Нажми ещё раз, чтобы включить звук", 0, "audio"); }
+  state();
+  let timer = null;
+  timer = setTimeout(() => { if (audioDone) { const f = audioDone; audioDone = null; f("timeout"); } },
+    p.real ? p.dur * 1000 / Math.max(0.5, rateG()) + 10000 : p.dur * 2000 / Math.max(0.5, rateG()) + 20000);
+  const r = await done;
+  clearTimeout(timer);
+  if (my !== tok) throw new ApiError("stale", 0, "stale");
+  if (r === "error") throw new ApiError("Ошибка звука", 0, "audio");
+}
+au.addEventListener("durationchange", () => {
+  const p = pieces[pi];
+  if (p && p.kind === "file" && isFinite(au.duration) && au.duration > 0) { p.dur = au.duration; p.real = true; }
+});
+au.addEventListener("timeupdate", () => {
+  const p = pieces[pi];
+  if (!p || p.kind !== "file" || !playing) return;
+  const d = p.dur || au.duration;
+  if (!d || !isFinite(d)) return;
+  const r = Math.max(0, Math.min(0.999, au.currentTime / d));
+  wi = Math.max(p.start, Math.min(p.end - 1, p.start + Math.floor(r * (p.end - p.start))));
+  mark();
+});
+function switchProvider(e) {
+  markDown(provider, e && e.code === "quota" ? 40 * 60e3 : 2 * 60e3);
+  if (!S.autofb) return null;
+  const next = chain().find(p => p !== provider && !isDown(p));
+  if (!next) return null;
+  const old = provider; provider = next;
+  pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
+  if (provider === "gemini") pieces.forEach(p => p.getUrl().catch(() => {}));
+  flash(PICON[provider] + " " + (PLABEL[next] || next) + ": " + reason(e) + " → переключаюсь");
+  setTimeout(() => toast("Сменил голос: " + (PLABEL[old] || old) + " → " + (PLABEL[next] || next) + " (" + reason(e) + ")"), 60);
+  return next;
+}
+async function loop(my, startHint) {
+  let fromHint = startHint;
+  while (playing && my === tok) {
+    if (wi >= words.length) { finish(); return; }
+    if (!pieces.length || piecesProvider !== provider) {
+      pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
+    }
+    if (pi < 0 || pi >= pieces.length) { finish(); return; }
+    const p = pieces[pi];
+    try {
+      lastKind = p.kind;
+      if (p.kind === "speak") await speakPiece(p, my);
+      else {
+        if (provider === "gemini") state("готовлю голос Gemini…");
+        const url = await p.getUrl();
+        if (my !== tok) return;
+        if (provider === "gemini" && pieces[pi + 1]) pieces[pi + 1].getUrl().catch(() => {});
+        await playUrlPiece(url, p, my, fromHint);
+      }
+      fromHint = null;
+      if (my !== tok) return;
+      wi = Math.max(wi, p.end); pi++; mark();
+    } catch (e) {
+      if (my !== tok) return;
+      if (e.code === "stale") return;
+      if (fromHint != null) { wi = fromHint; fromHint = null; }
+      const n = switchProvider(e);
+      if (!n) {
+        playing = false; state("Остановился: " + reason(e) + ". Нажми, чтобы попробовать снова.");
+        flash("⏸ " + reason(e)); return;
+      }
+      pi = pieceIndexFor(wi);
+    }
+  }
+}
+async function play(from) {
+  if (!words.length) return;
+  clearCont();
+  unlock();
+  keepAwake();
+  try { if (navigator.mediaSession) navigator.mediaSession.playbackState = "playing"; } catch (e) {}
+  const c = chain();
+  provider = c[0] || provider;
+  piecesProvider = ""; pieces = buildPieces(provider); piecesProvider = provider;
+  wi = Math.max(0, Math.min(typeof from === "number" ? from : wi, words.length - 1));
+  pi = pieceIndexFor(wi);
+  playing = true; tok++;
+  const my = tok;
+  mark(); state(); mediaSession(); saveLast();
+  loop(my, wi);
+}
+function pause() {
+  playing = false; tok++; clearCont();
+  abortAudio(); releaseWake();
+  try { if (navigator.mediaSession) navigator.mediaSession.playbackState = "paused"; } catch (e) {}
+  mark(); state(); saveLast();
+}
+function stop() {
+  playing = false; tok++; clearCont();
+  abortAudio(); releaseWake(); mark();
+  try { if (navigator.mediaSession) navigator.mediaSession.playbackState = "none"; } catch (e) {}
+}
+function clearCont() { if (contTimer) { clearTimeout(contTimer); contTimer = null; } }
+function finish() {
+  const was = ti;
+  playing = false; wi = words.length; mark(); state();
+  flash("✓ Задание готово"); saveLast(); clearCont();
+  if (S.cont && ti < tasks.length - 1) {
+    contTimer = setTimeout(() => {
+      contTimer = null;
+      if (ti === was && !playing) { loadTask(ti + 1); play(0); }
+    }, 1400);
+  }
 }
 function toggle() {
-  if (playing) { stop(); flash("⏸ Пауза"); return; }
-  if (wi >= words.length) { if (ti < tasks.length - 1) loadTask(ti + 1); else { flash("Это последнее задание"); return; } }
-  flash("▶ Читаю"); play();
+  if (playing) { pause(); flash("⏸ Пауза"); return; }
+  if (wi >= words.length) { wi = 0; flash("▶ Читаю заново"); play(0); return; }
+  flash("▶ Читаю"); play(wi);
 }
 function seek(n) {
-  wi = Math.max(0, Math.min(words.length, wi + n)); flash(n < 0 ? "⏪ Назад" : "⏩ Вперёд");
-  if (playing) { tok++; stopAudio(); setTimeout(loop, 80); } else mark();
+  const target = Math.max(0, Math.min(words.length, wi + n));
+  wi = target; flash(n < 0 ? "⏪ Назад" : "⏩ Вперёд");
+  if (playing) {
+    tok++; abortAudio();
+    tok++; const my = tok;
+    pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
+    mark(); state(); loop(my, wi);
+  } else mark();
 }
 function act(n) {
   if (n === 1) toggle();
-  else if (n === 2) { if (ti < tasks.length - 1) { loadTask(ti + 1); flash("⏭ Следующее задание"); } else flash("Это последнее задание"); }
-  else if (n === 3) { if (ti > 0) { loadTask(ti - 1); flash("⏮ Предыдущее задание"); } else flash("Это первое задание"); }
-  else if (n >= 5) { stop(); flash("🔄 Решаю заново…"); setTimeout(generate, 500); }
+  else if (n === 2) {
+    if (ti < tasks.length - 1) { loadTask(ti + 1); flash("⏭ Следующее задание"); }
+    else flash("Это последнее задание");
+  } else if (n === 3) {
+    if (ti > 0) { loadTask(ti - 1); flash("⏮ Предыдущее задание"); }
+    else flash("Это первое задание");
+  } else if (n >= 5) {
+    stop();
+    dialog("Решить всё заново?", "Это потратит один запрос Gemini и заменит ответы.", "Решить", () => { flash("🔄 Решаю заново…"); setTimeout(generate, 300); }, false);
+  }
+}
+function cycleProvider() {
+  const list = chain().filter(p => p !== provider);
+  if (!list.length) { flash("Другого голоса сейчас нет"); return; }
+  const next = list[0];
+  provider = next; S.eng = next; save();
+  pieces = buildPieces(provider); piecesProvider = provider; pi = pieceIndexFor(wi);
+  flash(PICON[provider] + " " + (PLABEL[provider] || provider));
+  if (playing) { tok++; abortAudio(); tok++; const my = tok; loop(my, wi); } else { state(); }
+}
+function openReader() {
+  show("rd"); ti = Math.min(ti, tasks.length - 1); loadTask(ti);
+  if (!localStorage.getItem(KEY + "h")) { $("#help").classList.add("on"); try { localStorage.setItem(KEY + "h", 1); } catch (e) {} }
 }
 
-// Жесты на всём экране читалки
-const pad = $("#rd"); let taps = 0, tt = null, dn = null, ht = null, isHold = false, swiped = false;
+// ===== Экран, блокировка, Media Session =====
+async function keepAwake() {
+  try {
+    if (!wake && "wakeLock" in navigator) {
+      wake = await navigator.wakeLock.request("screen");
+      wake.addEventListener("release", () => { wake = null; });
+    }
+  } catch (e) {}
+}
+function releaseWake() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
+function mediaSession() {
+  try {
+    if (!("mediaSession" in navigator)) return;
+    if (window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({
+      title: (tasks[ti] && tasks[ti].title) || "Lekcje AI",
+      artist: (cur && cur.name) || "Lekcje AI",
+      album: "Lekcje AI"
+    });
+    const set = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {} };
+    set("play", () => { if (!playing) toggle(); });
+    set("pause", () => { if (playing) toggle(); });
+    set("nexttrack", () => act(2));
+    set("previoustrack", () => act(3));
+    set("seekbackward", () => seek(-5));
+    set("seekforward", () => seek(5));
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", async () => {
+  if (!document.hidden) {
+    if (playing || solving) keepAwake();
+    const stuck = playing && (lastKind === "speak" ? !(("speechSynthesis" in window) && speechSynthesis.speaking) : au.paused);
+    if (stuck) { tok++; const my = tok; loop(my, wi); }
+  } else if (!S.resume && playing) {
+    pause(); flash("Пауза: экран заблокирован");
+  }
+  if (document.hidden) {
+    if (photos.length) savePhotos();
+    saveLast();
+  }
+});
+window.addEventListener("beforeunload", () => { saveLast(); releaseWake(); });
+window.addEventListener("pagehide", () => { saveLast(); releaseWake(); });
+
+// ===== Жесты =====
+const pad = $("#rd");
+let taps = 0, tt = null, dn = null, ht = null, isHold = false, swiped = false, lastTap = null;
 pad.onpointerdown = e => {
   if (e.target.closest("button") || $("#help").classList.contains("on")) return;
-  dn = { x: e.clientX, y: e.clientY }; isHold = false; swiped = false;
-  ht = setTimeout(() => { isHold = true; held = true; au.playbackRate = rateG(); pad.classList.add("hold"); }, 420);
+  dn = { x: e.clientX, y: e.clientY, t: Date.now() }; isHold = false; swiped = false;
+  ht = setTimeout(() => {
+    isHold = true; held = true;
+    if (provider === "phone") { if (playing) { tok++; abortAudio(); tok++; const my = tok; loop(my, wi); } }
+    else { try { au.playbackRate = rateG(); } catch (x) {} }
+    pad.classList.add("hold");
+  }, 420);
 };
 pad.onpointermove = e => {
   if (!dn || swiped || isHold) return;
@@ -415,19 +1370,263 @@ pad.onpointermove = e => {
 function up(e) {
   if (!dn) return; clearTimeout(ht);
   const moved = Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 20;
-  if (isHold) { held = false; au.playbackRate = rateG(); pad.classList.remove("hold"); }
-  else if (!swiped && !moved) { taps++; clearTimeout(tt); tt = setTimeout(() => { act(taps); taps = 0; }, 320); }
+  if (isHold) { held = false; try { au.playbackRate = rateG(); } catch (x) {} pad.classList.remove("hold"); }
+  else if (!swiped && !moved) {
+    const near = lastTap && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60 && Date.now() - lastTap.t < 380;
+    taps = near ? taps + 1 : 1;
+    lastTap = { x: e.clientX, y: e.clientY, t: Date.now() };
+    clearTimeout(tt); tt = setTimeout(() => { act(taps); taps = 0; lastTap = null; }, 340);
+  }
   dn = null;
 }
 pad.onpointerup = up; pad.onpointercancel = up;
-$("#rback").onclick = () => { stop(); show("les"); };
+$("#rback").onclick = () => { stop(); saveLast(); show("les"); };
 $("#spm").onclick = () => { S.speed = SP[Math.max(0, SP.indexOf(S.speed) - 1)]; save(); state(); au.playbackRate = rateG(); };
 $("#spp").onclick = () => { S.speed = SP[Math.min(SP.length - 1, SP.indexOf(S.speed) + 1)]; save(); state(); au.playbackRate = rateG(); };
+$("#engBtn").onclick = cycleProvider;
 $("#hq").onclick = () => $("#help").classList.add("on");
 $("#hclose").onclick = () => $("#help").classList.remove("on");
-document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 
-load(); drawHome(); drawThumbs();
+// ===== Настройки =====
+const vsel = $("#gv");
+VOICES.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; vsel.append(o); });
+function drawSet() {
+  $("#key").value = S.key; $("#tm").value = S.tm; $("#vm").value = S.vm; vsel.value = S.gv;
+  document.querySelectorAll("#engRow button").forEach(b => b.classList.toggle("on", b.dataset.eng === S.eng));
+  const lang = (cur && cur.lang) || "pl";
+  const pv = phoneVoiceFor(lang);
+  $("#phoneBox").classList.toggle("on", S.eng === "phone" || (S.eng === "auto" && !!pv));
+  $("#gtBox").classList.toggle("on", S.eng === "gtrans" || (S.eng === "auto" && !pv && online()));
+  $("#gemBox").classList.toggle("on", S.eng === "gemini" || (S.eng === "auto" && !pv && !online() && !!S.key));
+  const note = $("#engNote");
+  if (S.eng === "auto") {
+    note.innerHTML = pv ? "Авто: сначала <b>" + esc(pv.name) + "</b> (телефон, бесплатно), потом Google, потом Gemini."
+      : (online() ? "Авто: польского голоса в телефоне нет → <b>Google</b> (бесплатно, интернет)." : "Авто: интернета нет и польского голоса нет → попробую Gemini, если есть ключ.");
+  } else if (S.eng === "phone" && !pv) note.innerHTML = "⚠️ В телефоне нет польского голоса. Установи его (ниже) или выбери Google.";
+  else if (S.eng === "gemini" && !S.key) note.innerHTML = "⚠️ Для голоса Gemini нужен ключ.";
+  else note.textContent = "";
+  const r = $("#grpRow"); r.textContent = "";
+  [2, 3, 4, 5].forEach(n => { const b = document.createElement("button"); b.className = "sec" + (n === S.grp ? " sel" : ""); b.textContent = n; b.onclick = () => { S.grp = n; save(); drawSet(); mark(); }; r.append(b); });
+  $("#norm").checked = !!S.norm; $("#resume").checked = !!S.resume; $("#autofb").checked = !!S.autofb; $("#cont").checked = !!S.cont;
+  drawPhoneVoices();
+  drawGstat();
+  updateCacheNote();
+}
+async function updateCacheNote() {
+  const s = await cacheStats();
+  const mb = (s.b / 1048576).toFixed(1);
+  const el = $("#cacheNote");
+  if (el) el.textContent = s.n ? "Сохранено: " + s.n + " фрагм. · " + mb + " МБ. Повторное чтение не тратит лимит." : "Пока пусто. Озвучка Gemini сохраняется сюда автоматически.";
+}
+$("#key").oninput = e => { S.key = e.target.value.trim(); save(); $("#nokey").hidden = !!S.key; };
+$("#tm").oninput = e => { S.tm = e.target.value.trim(); save(); };
+$("#vm").oninput = e => { S.vm = e.target.value.trim(); save(); };
+vsel.onchange = () => { S.gv = vsel.value; save(); testGem(); };
+document.querySelectorAll("#engRow button").forEach(b => b.onclick = () => { S.eng = b.dataset.eng; save(); drawSet(); });
+$("#pvoice").onchange = e => { S.pvoice = e.target.value; save(); drawSet(); testPhone(); };
+$("#pvoiceRefresh").onclick = () => { refreshVoices(); toast("Список голосов обновлён"); };
+$("#pvoiceTest").onclick = testPhone;
+$("#gtTest").onclick = testGT;
+$("#vtest").onclick = testGem;
+$("#gvLoad").onclick = loadPlVoices;
+$("#gear").onclick = () => { drawSet(); show("set"); };
+$("#nokey").onclick = () => { drawSet(); show("set"); };
+$("#cacheInfo").onclick = async () => { const s = await cacheStats(); toast("Кэш: " + s.n + " фрагм., " + (s.b / 1048576).toFixed(1) + " МБ"); updateCacheNote(); };
+$("#cacheClear").onclick = async () => { await cacheClear(); toast("Кэш очищен"); updateCacheNote(); };
+$("#norm").onchange = e => { S.norm = e.target.checked; save(); };
+$("#resume").onchange = e => { S.resume = e.target.checked; save(); };
+$("#autofb").onchange = e => { S.autofb = e.target.checked; save(); };
+$("#cont").onchange = e => { S.cont = e.target.checked; save(); };
+$("#ver").textContent = "Версия " + VER + " · голоса: телефон / Google / Gemini";
+
+async function testPhone() {
+  const lang = (cur && cur.lang) || "pl";
+  const note = $("#pvoiceNote");
+  const v = phoneVoiceFor(lang);
+  if (!v) { note.innerHTML = "❌ Польского голоса нет. Смотри инструкцию выше."; return; }
+  note.textContent = "Говорю пробную фразу…";
+  unlock();
+  const t = performance.now();
+  const txt = lang === "en" ? "Hello! Two plus two equals four." : "Cześć! Dwa plus dwa równa się cztery.";
+  try {
+    await new Promise((res, rej) => {
+      const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = lang === "en" ? "en-US" : "pl-PL"; u.rate = 1;
+      let started = false;
+      u.onstart = () => { started = true; };
+      u.onend = () => res();
+      u.onerror = (e) => rej(new Error(e.error || "error"));
+      try { speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) { rej(e); }
+      setTimeout(() => { if (!started) rej(new Error("не начал говорить")); else res(); }, 6000);
+    });
+    note.innerHTML = "✅ Голос <b>" + esc(v.name) + "</b> ответил за " + Math.round(performance.now() - t) + " мс.";
+  } catch (e) {
+    note.innerHTML = "⚠️ Голос не ответил: " + esc(e.message) + ". Попробуй Google.";
+  }
+}
+async function testGT() {
+  const note = $("#gtNote"); note.textContent = "Загружаю…";
+  const lang = (cur && cur.lang) || "pl";
+  const txt = lang === "en" ? "Hello! This is the Google voice." : "Cześć! Tak brzmi głos Google.";
+  unlock();
+  const url = gtransUrl(txt, lang);
+  const meta = waitEvent(au, "loadedmetadata", 10000);
+  try { au.pause(); } catch (e) {}
+  au.src = url; au.load();
+  const ok = await meta;
+  if (!ok) { note.textContent = "❌ Не получилось загрузить. Проверь интернет."; return; }
+  try { au.playbackRate = 1; await au.play(); }
+  catch (e) { note.textContent = "✅ Загрузился, но браузер не дал включить звук. Нажми ещё раз."; return; }
+  note.textContent = "✅ Играет (длительность " + au.duration.toFixed(1) + " с).";
+}
+async function testGem() {
+  const note = $("#gvNote"); note.textContent = "Готовлю голос Gemini…";
+  if (!S.key) { note.textContent = "❌ Нужен ключ Gemini."; return; }
+  const lang = (cur && cur.lang) || "pl";
+  const txt = lang === "en" ? "Hello! This is the Gemini voice." : "Cześć! Tak brzmi wybrany głos Gemini.";
+  try {
+    const url = await geminiAudio(speakable(txt, lang), lang);
+    note.textContent = "✅ Голос готов. Слушаю…";
+    const meta = waitEvent(au, "loadedmetadata", 10000);
+    try { au.pause(); } catch (e) {}
+    au.src = url; au.load(); await meta;
+    au.playbackRate = 1; await au.play();
+    note.textContent = "✅ Голос " + S.gv + " работает.";
+  } catch (e) {
+    note.textContent = "❌ " + reason(e) + ". Попробуй модель " + (S.vm === "gemini-3.8-flash-tts" ? "gemini-3.8-flash-lite-tts" : "gemini-3.8-flash-tts") + ".";
+  }
+}
+async function loadPlVoices() {
+  if (!S.key) { toast("Сначала добавь ключ Gemini"); return; }
+  toast("Загружаю голоса…");
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/voices?language_code=pl-PL&page_size=100", { headers: { "x-goog-api-key": S.key } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new ApiError((j.error && j.error.message) || ("HTTP " + r.status), r.status);
+    const arr = j.voices || j.voiceList || j.items || [];
+    const ids = arr.map(v => v.id || v.name || v.voiceName || v.displayName || v.display_name).filter(Boolean);
+    if (!ids.length) throw new ApiError("пустой список", 0, "empty");
+    const have = new Set([...vsel.options].map(o => o.value));
+    ids.forEach(id => { if (!have.has(id)) { const o = document.createElement("option"); o.value = id; o.textContent = id + " · польский"; vsel.append(o); } });
+    toast("Добавлено польских голосов: " + ids.length);
+  } catch (e) {
+    toast("Каталог голосов недоступен (" + reason(e) + "). Оставлены стандартные.");
+  }
+}
+
+// ===== Диагностика =====
+let diagBusy = false;
+function dgAdd(title, detail) {
+  const box = $("#diagOut");
+  const d = document.createElement("div"); d.className = "dg";
+  const i = document.createElement("div"); i.className = "i"; i.textContent = "⏳";
+  const t = document.createElement("div");
+  const b = document.createElement("b"); b.textContent = title;
+  const s = document.createElement("small"); s.textContent = detail || "";
+  t.append(b, s); d.append(i, t); box.append(d);
+  return (state, de) => {
+    i.textContent = state === "ok" ? "✅" : state === "warn" ? "⚠️" : state === "bad" ? "❌" : "⏳";
+    if (de !== undefined) s.textContent = de;
+  };
+}
+async function runDiag() {
+  if (diagBusy) return; diagBusy = true;
+  $("#diagOut").textContent = "";
+  let net = false;
+  try {
+    const rNet = dgAdd("Интернет", "проверяю…");
+    try {
+      const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 7000);
+      try { await fetch("https://www.google.com/generate_204", { mode: "no-cors", cache: "no-store", signal: ac.signal }); net = true; }
+      finally { clearTimeout(t); }
+      rNet(net ? "ok" : "bad", net ? "есть" : "нет. Голос Google и решение заданий не будут работать.");
+    } catch (e) { rNet("bad", "нет связи."); }
+
+    let models = [];
+    if (!S.key) dgAdd("Ключ Gemini", "не добавлен. Решение заданий недоступно.")("bad");
+    else {
+      const r = dgAdd("Ключ Gemini", "проверяю…");
+      try {
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", { headers: { "x-goog-api-key": S.key } });
+        const j = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new ApiError((j.error && j.error.message) || ("HTTP " + resp.status), resp.status);
+        models = (j.models || []).map(m => String(m.name || "").replace(/^models\//, ""));
+        r("ok", "работает. Моделей доступно: " + models.length + ".");
+      } catch (e) { r("bad", reason(e) + ". Проверь ключ в настройках."); }
+    }
+
+    if (S.key && net) {
+      const r = dgAdd("Модель заданий", "пробую " + modelList()[0] + "…");
+      try {
+        const j = await gem(modelList()[0], { contents: [{ role: "user", parts: [{ text: "Odpowiedz jednym słowem: OK" }] }], generationConfig: { maxOutputTokens: 20, temperature: 0 } }, { timeout: 30000 });
+        const txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
+        r("ok", "ответила: " + (txt || "(пусто)") + ". Модель: " + modelList()[0] + ".");
+      } catch (e) { r(e.status === 429 ? "warn" : "bad", reason(e) + ". Поменяй модель в настройках."); }
+    }
+
+    if (S.key && net) {
+      const r = dgAdd("Голос Gemini", "трачу 1 запрос на проверку…");
+      try {
+        const lang = (cur && cur.lang) || "pl";
+        const url = await geminiAudio(speakable(lang === "en" ? "Test." : "Test głosu.", lang), lang);
+        const meta = waitEvent(au, "loadedmetadata", 10000);
+        try { au.pause(); } catch (e) {}
+        au.src = url; au.load();
+        const ok = await meta;
+        r(ok ? "ok" : "warn", ok ? "звук получен (" + (au.duration || 0).toFixed(1) + " с). Голос: " + S.gv + "." : "звук пришёл, но не загрузился.");
+      } catch (e) { r("bad", reason(e) + "."); }
+    }
+
+    if (net) {
+      const r = dgAdd("Голос Google", "проверяю…");
+      try {
+        const lang = (cur && cur.lang) || "pl";
+        const url = gtransUrl("Test.", lang);
+        const a = new Audio(url); a.preload = "metadata";
+        const ok = await new Promise(res => {
+          const t = setTimeout(() => res(false), 9000);
+          a.onloadedmetadata = () => { clearTimeout(t); res(true); };
+          a.onerror = () => { clearTimeout(t); res(false); };
+          a.load();
+        });
+        r(ok ? "ok" : "bad", ok ? "доступен, длительность " + (a.duration || 0).toFixed(1) + " с." : "недоступен. Будет использован телефон.");
+      } catch (e) { r("bad", "недоступен."); }
+    }
+
+    {
+      const lang = (cur && cur.lang) || "pl";
+      const list = voicesFor(lang);
+      const v = phoneVoiceFor(lang);
+      const r = dgAdd("Голос телефона", "проверяю…");
+      if (!list.length) r("bad", "нет голоса для языка «" + lang + "». Установи польский голос (инструкция в настройках).");
+      else r("ok", "найден " + v.name + " (" + v.lang + (v.localService ? ", офлайн" : ", онлайн") + "), всего " + list.length + ".");
+    }
+
+    dgAdd("Экран", "")("wakeLock" in navigator ? "ok" : "warn", ("wakeLock" in navigator ? "телефон не будет гаснуть во время чтения." : "браузер не умеет держать экран. Включи «Продолжать после блокировки»."));
+    const c = await cacheStats();
+    dgAdd("Кэш озвучки", "")("ok", c.n + " фрагм., " + (c.b / 1048576).toFixed(1) + " МБ.");
+  } catch (e) {
+    dgAdd("Проверка", "")("bad", "прервалась: " + reason(e));
+  } finally {
+    diagBusy = false;
+  }
+  toast("Проверка закончена");
+}
+$("#diag").onclick = runDiag;
+
+// ===== Старт =====
+load(); drawHome(); drawThumbs(); drawSet(); refreshVoices(); drawGstat();
+setTimeout(() => { drawHome(); refreshVoices(); drawGstat(); }, 1200);
+(async () => {
+  pendingPhotos = await idbGet("misc", "photos");
+  if (pendingPhotos && pendingPhotos.blobs) {
+    photoTopic = pendingPhotos.topic || "";
+    const te = $("#ctopic"); if (te) te.value = photoTopic;
+    drawResume();
+  }
+  updateCacheNote();
+})();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+window.addEventListener("online", () => { drawSet(); toast("Интернет появился"); });
+window.addEventListener("offline", () => { drawSet(); toast("Интернета нет — переключаюсь на голос телефона"); });
 </script>
 </body></html>
