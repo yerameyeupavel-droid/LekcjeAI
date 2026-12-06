@@ -354,7 +354,7 @@ details li{margin:3px 0}
   <p>В режиме «Текст» нажми на любое слово — читалка перейдёт к нему.</p>
   <p>👆 1 касание по экрану: читать / пауза. ✋ Зажать: читать быстрее.</p>
   <p>👈 Свайп влево: назад на 5 слов. 👉 Свайп вправо: вперёд на 5 слов.</p>
-  <p>👆👆 2 касания: следующее задание. 👆👆👆 3 касания: предыдущее задание.</p>
+  <p>👆👆 2 касания: следующее задание. 👆👆👆 3 касания: предыдущее задание. При смене задания читалка говорит его номер, делает паузу 1 секунду и начинает читать.</p>
   <p>👆×5: решить всё заново по сохранённым фото и теме (спросит подтверждение).</p>
   <p>🕶 Режим одной кнопки: на экране не остаётся текста, только большая кнопка. 1 тап — читать/пауза. Свайп ← → — слово назад/вперёд, ↑ ↓ — фраза вперёд/назад. 2 тапа — следующее задание, 3 — предыдущее. Зажать 2,5 с — выйти.</p>
   <p>Пауза между словами работает с голосом телефона. Если она включена, читалка сама выберет телефон. Смена голоса больше не выключает паузу.</p>
@@ -379,7 +379,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = "lekcje-v3";
 const OLDKEY = "lekcje-v2";
-const VER = "4.6";
+const VER = "4.7";
 
 // ===== Настройки и уроки =====
 const DEFS = [
@@ -444,7 +444,7 @@ function load() {
 }
 let cur = null, photos = [], photoTopic = "", tasks = [], ti = 0, wi = 0, words = [], flatText = "";
 let sentRanges = [], sentOf = [], txtSpans = [];
-let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null, solo = false;
+let playing = false, held = false, tok = 0, wake = null, warned = false, contTimer = null, solo = false, taskIntroPending = false;
 let provider = "phone", piecesProvider = "", pieces = [], pi = 0, hint = null, lastKind = "";
 const down = {};
 const urlCache = new Map();
@@ -1719,7 +1719,7 @@ function drawContext(ws, size) {
   if (to < r.end) el.append(" …");
 }
 function loadTask(i) {
-  stop(); ti = i; wi = 0; hint = null; segMemo.clear(); mark._ws = -1;
+  stop(); taskIntroPending = false; ti = i; wi = 0; hint = null; segMemo.clear(); mark._ws = -1;
   flatText = flattenLines(cleanText(tasks[i].answer));
   words = flatText.split(/\s+/).filter(Boolean);
   buildSentences();
@@ -1790,7 +1790,7 @@ function speakUtterance(text, voice, lang, my, onBoundary) {
   lastVoiceTiming = null;
   return new Promise((res, rej) => {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === "en" ? "en-US" : "pl-PL";
+    u.lang = (voice && voice.lang) || (lang === "en" ? "en-US" : lang === "ru" ? "ru-RU" : "pl-PL");
     u.voice = voice; u.rate = rateP(); u.pitch = 1; u.volume = 1;
     let started = false, done = false, startedAt = 0;
     const finish = (ok, hard) => {
@@ -1949,8 +1949,28 @@ async function loop(my, startHint) {
     }
   }
 }
+// Номер задания перед чтением: «задание 4», пауза 1 секунда, затем текст.
+function introVoice(n) {
+  const ru = phoneVoiceFor("ru");
+  if (ru) return { text: "Задание " + n, lang: "ru", voice: ru };
+  const lang = (cur && cur.lang) || "pl";
+  const v = phoneVoiceFor(lang);
+  if (!v) return null;
+  return { text: (lang === "en" ? "Task " : "Zadanie ") + n, lang, voice: v };
+}
+async function announceTask(n, my) {
+  if (!("speechSynthesis" in window)) return;
+  const a = introVoice(n);
+  if (!a) return;
+  try {
+    speechSynthesis.cancel(); speechSynthesis.resume();
+    await speakUtterance(a.text, a.voice, a.lang, my);
+  } catch (e) { return; }
+  if (my !== tok || !playing) return;
+  await sleep(1000);
+}
 async function play(from) {
-  if (!words.length) return;
+  if (!words.length) { taskIntroPending = false; return; }
   const lang0 = (cur && cur.lang) || "pl";
   if (wordPauseOn() && !phoneVoiceFor(lang0) && !warned) {
     warned = true;
@@ -1968,6 +1988,14 @@ async function play(from) {
   playing = true; tok++;
   const my = tok;
   mark(); state(); mediaSession(); saveLast();
+  const intro = taskIntroPending ? ti + 1 : 0;
+  taskIntroPending = false;
+  if (intro) {
+    state("Задание " + intro + "…");
+    await announceTask(intro, my);
+    if (my !== tok || !playing) return;
+    state();
+  }
   loop(my, wi);
 }
 function pause() {
@@ -1989,7 +2017,7 @@ function finish() {
   if (S.cont && ti < tasks.length - 1) {
     contTimer = setTimeout(() => {
       contTimer = null;
-      if (ti === was && !playing) { loadTask(ti + 1); play(0); }
+      if (ti === was && !playing) { loadTask(ti + 1); taskIntroPending = true; play(0); }
     }, 1400);
   }
 }
@@ -2027,14 +2055,21 @@ function jumpSentence(dir) {
   }
   seekTo(target, dir > 0 ? "Следующая фраза" : "Предыдущая фраза");
 }
+function switchTask(delta) {
+  const i = ti + delta;
+  if (i < 0 || i >= tasks.length) return false;
+  loadTask(i);
+  taskIntroPending = true;
+  flash((delta > 0 ? "⏭ " : "⏮ ") + "Задание " + (i + 1) + " из " + tasks.length);
+  play(0);
+  return true;
+}
 function act(n) {
   if (n === 1) toggle();
   else if (n === 2) {
-    if (ti < tasks.length - 1) { loadTask(ti + 1); flash("⏭ Следующее задание"); }
-    else flash("Это последнее задание");
+    if (!switchTask(1)) flash("Это последнее задание");
   } else if (n === 3) {
-    if (ti > 0) { loadTask(ti - 1); flash("⏮ Предыдущее задание"); }
-    else flash("Это первое задание");
+    if (!switchTask(-1)) flash("Это первое задание");
   } else if (n >= 5) {
     reSolveLast();
   }
