@@ -353,7 +353,7 @@ const down = {};
 const urlCache = new Map();
 let pendingPhotos = null;
 let dlgYes = null;
-let lastPhotos = [], lastTopic = "", lastLessonId = "", lastSolveProvider = "", verifying = false;
+let lastPhotos = [], lastTopic = "", lastLessonId = "", lastSolveProvider = "", verifying = false, verifySeq = 0;
 const aiDown = {};
 
 function show(id) { document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id)); }
@@ -1167,6 +1167,7 @@ let genAbort = null, waitOnline = false, genSeq = 0, solving = false;
 function backFromThink() { if (photos.length) show("cam"); else if (tasks.length) show("rd"); else show("cam"); }
 async function generate() {
   const myGen = ++genSeq;
+  verifySeq++; verifying = false;
   solving = true; keepAwake();
   if (genAbort) { try { genAbort.abort(); } catch (e) {} }
   const ac = new AbortController(); genAbort = ac; waitOnline = false;
@@ -1234,7 +1235,9 @@ async function verifyAnswer() {
   const preferredUp = buildAttempts(checkKind).some(a => a.kind === checkKind && !attemptDown(a));
   if (!independent) toast("Второго ИИ нет — проверю тем же. Для независимой проверки добавь резерв OpenRouter.", 5500);
   else if (!preferredUp) toast("Второй ИИ сейчас в лимите — проверю доступным. Это может быть тот же сервис.", 6000);
-  const old = JSON.stringify(tasks), oldWi = wi;
+  const norm = list => JSON.stringify((list || []).map(t => ({ title: String((t && t.title) || "").trim(), answer: String((t && t.answer) || "").replace(/\s+/g, " ").trim() })));
+  const old = norm(tasks), oldWi = wi;
+  const myVerify = ++verifySeq;
   verifying = true; state(); keepAwake();
   try {
     const res = await solveWithAI({
@@ -1243,17 +1246,22 @@ async function verifyAnswer() {
       budget: 125000,
       onStep: (i, a) => { if (i === 0) toast("Проверяю через " + aiName(a) + "…", 6000); }
     });
-    const changed = JSON.stringify(res.tasks) !== old;
+    if (myVerify !== verifySeq) return;
+    const changed = norm(res.tasks) !== old;
+    const same = res.provider === lastSolveProvider;
     tasks = res.tasks; lastSolveProvider = res.provider;
     ti = Math.min(ti, tasks.length - 1);
     loadTask(ti); wi = Math.min(oldWi, words.length); mark(); state(); saveLast();
     try { await idbPut("misc", "lastSolve", { blobs: lastPhotos, topic: lastTopic, lessonId: lastLessonId, at: Date.now(), provider: lastSolveProvider }); } catch (e) {}
-    toast(changed ? "✅ Нашёл ошибку и исправил ответ" : "✅ Проверено: ошибок нет", 4500);
+    toast(same
+      ? (changed ? "Проверка тем же ИИ: ответ уточнён" : "Проверка тем же ИИ: ошибок не видно")
+      : (changed ? "✅ Второй ИИ нашёл ошибку и исправил ответ" : "✅ Второй ИИ проверил: ошибок нет"), 4500);
     if (changed) flash("✓ Исправлено");
   } catch (e) {
+    if (myVerify !== verifySeq) return;
     if (e.code !== "cancel") toast("Проверка не удалась: " + reason(e), 4500);
   } finally {
-    verifying = false; state(); if (!playing) releaseWake();
+    if (myVerify === verifySeq) { verifying = false; state(); if (!playing) releaseWake(); }
   }
 }
 async function shareTask() {
