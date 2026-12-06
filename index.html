@@ -831,6 +831,7 @@ async function shrink(file) {
   return { blob, q, mean };
 }
 function b64(blob) { return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(blob); }); }
+function lastPhotosOk() { return lastPhotos.length > 0 && (!lastLessonId || !cur || lastLessonId === cur.id); }
 function drawThumbs() {
   const t = $("#thumbs"); t.textContent = "";
   photos.forEach((p, i) => {
@@ -842,7 +843,7 @@ function drawThumbs() {
   });
   $("#more").textContent = photos.length ? "📷 Ещё фото" : "📷 Сделать фото";
   $("#done").disabled = !photos.length;
-  $("#camShare").hidden = !(photos.length || lastPhotos.length);
+  $("#camShare").hidden = !(photos.length || lastPhotosOk());
 }
 async function savePhotos() {
   const take = photos.length ? { blobs: photos.slice(), lessonId: cur ? cur.id : "", topic: photoTopic } : null;
@@ -987,8 +988,8 @@ function markAiDown(a, e) {
 function attemptDown(a) {
   return isAiDown(a.id) || (a.kind === "gemini" && isAiDown("gkey:" + attemptTag(a.key))) || (a.kind === "openrouter" && isAiDown("okey:" + attemptTag(a.key)));
 }
-function gemAttempt(k, m, i) {
-  return { kind: "gemini", key: k, model: m, id: "g:" + attemptTag(k) + ":" + m, timeout: 32000, order: i };
+function gemAttempt(k, m) {
+  return { kind: "gemini", key: k, model: m, id: "g:" + attemptTag(k) + ":" + m, timeout: 32000 };
 }
 function buildAttempts(prefer) {
   const keys = gemKeys(), gm = modelList(), gem = [], or = [];
@@ -997,7 +998,7 @@ function buildAttempts(prefer) {
     if (!k || !m) return;
     const id = "g:" + attemptTag(k) + ":" + m;
     if (seen.has(id)) return;
-    seen.add(id); gem.push(gemAttempt(k, m, gem.length));
+    seen.add(id); gem.push(gemAttempt(k, m));
   };
   if (keys.length) {
     addGem(keys[0], gm[0]);
@@ -1201,7 +1202,7 @@ async function generate() {
     if (myGen !== genSeq) return;
     if (e.code === "cancel") { backFromThink(); return; }
     $("#spin").hidden = true; $("#therr").hidden = false; $("#thcancel").hidden = true;
-    $("#thshare").hidden = !(photos.length || lastPhotos.length);
+    $("#thshare").hidden = !(photos.length || lastPhotosOk());
     $("#thmsg").textContent = "Не получилось";
     if (e.code === "nokey") $("#thsub").textContent = "Добавь ключ Gemini или бесплатный резерв OpenRouter в настройках (кнопка ⚙️).";
     else if (e.code === "nophoto") $("#thsub").textContent = "Нет фото задания. Вернись и сделай новое фото.";
@@ -1256,9 +1257,9 @@ async function verifyAnswer() {
   }
 }
 async function shareTask() {
+  if (!photos.length && !lastPhotosOk()) { toast("Нет фото этого урока. Сделай новое фото."); return; }
   const src = photos.length ? photos.slice() : lastPhotos.slice();
   const topic = photos.length ? photoTopic : lastTopic;
-  if (!src.length) { toast("Сначала сделай фото задания"); return; }
   const text = "Pomóż rozwiązać zadanie ze zdjęć. Przedmiot: " + ((cur && cur.name) || "") + ". " +
     (topic ? "Temat: " + topic + ". " : "") +
     "Odpowiedz " + ((cur && cur.lang === "en") ? "po angielsku" : "po polsku") + ", krótko, krok po kroku, bez markdown. Jeśli tekst jest nieczytelny, napisz o tym.";
